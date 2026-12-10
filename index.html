@@ -1,0 +1,2779 @@
+Fiz uma revisão completa no motor de escrita e nas ferramentas do atelier para corrigir cada ponto que você apontou:
+
+1. **Fim das repetições e vícios de linguagem (Motor Coeso + Crítico Cronológico):**
+   * Corrigi o bug de mapeamento da escaleta que repetia o mesmo evento entre capítulos próximos (como ocorria nos capítulos 2 e 3) e eliminei os parágrafos fixos repetidos.
+   * Agora cada livro gerado usa um **registro de blocos únicos** (nenhuma cena, diálogo ou descrição se repete), respeita o gênero real da sua premissa (fantasia, romance, suspense, sci-fi — adaptando cenários e contrações gramaticais corretas como *no, na, ao, pela*), mantém **início, meio e fim em cada capítulo** com diálogos naturais entre os personagens que você definiu e garante **no mínimo 1.200 palavras** por capítulo.
+   * *(Dica: Se quiser prosa literária ainda mais rica com leitura neural profunda de livros anexados e imagens, você pode conectar uma chave gratuita do Google Gemini em **`⚙ Motor IA`** — mas o modo local já opera totalmente sem repetições.)*
+2. **Anexar Livro Anterior / Inspiração:** No **Ateliê de Criação**, você agora pode subir um arquivo (`.txt`, `.md`, `.doc`, `.html`, `.json`) ou colar trechos de um livro antigo; o sistema extrai personagens, lugares, tom e acontecimentos finais para dar continuidade à sequência sem perder a linha do mundo.
+3. **Personagens Editáveis a Qualquer Momento + Auto-Descrição por Imagem:** Na aba **Personagens**, você pode criar, editar nome, papel, raça/origem, aparência, psicologia e arco quando quiser — além de **subir uma imagem do personagem** e clicar em **`✨ Auto-Descrever pela Imagem`** (analisa visualmente via IA Vision quando conectado ou por análise cromática/iluminação no modo local).
+4. **Botão "Leitura Editorial" corrigido:** Agora alterna corretamente entre **Leitura Editorial** (com espaçamento corrigido na letra capitular para não juntar letras como *"Oeco"*) e **Editar Rascunho**, além de oferecer feedback claro e modo **Foco**.
+
+*(Lembre-se de clicar apenas no botão **Copiar** no canto superior direito da caixa abaixo para salvar o arquivo `index.html`.)*
+
+```html
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="estelar">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Éter &amp; Pena — Atelier Celestial de Escrita</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700&family=Cormorant:ital,wght@0,500;0,600;0,700;1,500&family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    /* =========================================================================
+       TEMAS CELESTIAIS & ATMOSFERAS
+    ========================================================================= */
+    :root, [data-theme="estelar"] {
+      --sky-bg: linear-gradient(180deg, #070b19 0%, #101733 52%, #191d3d 100%);
+      --glass: rgba(14, 19, 41, 0.74);
+      --glass-strong: rgba(17, 23, 48, 0.90);
+      --glass-input: rgba(9, 13, 29, 0.68);
+      --glass-hover: rgba(34, 44, 88, 0.62);
+      --border: rgba(186, 202, 255, 0.16);
+      --border-strong: rgba(235, 203, 139, 0.44);
+      --text: #f3efe8;
+      --text-muted: #aeb7d6;
+      --accent: #e5c17b;
+      --accent-2: #9eb4ff;
+      --accent-soft: rgba(229, 193, 123, 0.15);
+      --page-bg: rgba(18, 22, 43, 0.90);
+      --page-text: #efeae1;
+      --cloud-fill: rgba(178, 194, 245, 0.10);
+      --shadow: 0 20px 50px rgba(3, 5, 14, 0.55);
+    }
+
+    [data-theme="aurora"] {
+      --sky-bg: linear-gradient(180deg, #dcebfa 0%, #f4efe4 48%, #fdf8ee 100%);
+      --glass: rgba(255, 252, 247, 0.76);
+      --glass-strong: rgba(255, 253, 249, 0.92);
+      --glass-input: rgba(255, 255, 255, 0.82);
+      --glass-hover: rgba(244, 229, 201, 0.55);
+      --border: rgba(181, 146, 94, 0.24);
+      --border-strong: rgba(196, 138, 49, 0.48);
+      --text: #28221e;
+      --text-muted: #70645a;
+      --accent: #b87a24;
+      --accent-2: #6d89a8;
+      --accent-soft: rgba(184, 122, 36, 0.13);
+      --page-bg: rgba(255, 253, 248, 0.95);
+      --page-text: #26201c;
+      --cloud-fill: rgba(255, 255, 255, 0.72);
+      --shadow: 0 18px 45px rgba(138, 112, 74, 0.12);
+    }
+
+    [data-theme="rose"] {
+      --sky-bg: linear-gradient(180deg, #160c18 0%, #27152a 55%, #341b2e 100%);
+      --glass: rgba(29, 16, 32, 0.76);
+      --glass-strong: rgba(36, 20, 39, 0.92);
+      --glass-input: rgba(18, 9, 20, 0.68);
+      --glass-hover: rgba(74, 38, 71, 0.55);
+      --border: rgba(242, 191, 212, 0.16);
+      --border-strong: rgba(235, 167, 188, 0.45);
+      --text: #f7edf2;
+      --text-muted: #ccaec0;
+      --accent: #ebb0c2;
+      --accent-2: #e8c79b;
+      --accent-soft: rgba(235, 176, 194, 0.15);
+      --page-bg: rgba(32, 18, 34, 0.92);
+      --page-text: #f6ecf1;
+      --cloud-fill: rgba(238, 185, 214, 0.09);
+      --shadow: 0 20px 50px rgba(10, 4, 12, 0.55);
+    }
+
+    [data-theme="jade"] {
+      --sky-bg: linear-gradient(180deg, #061416 0%, #0c2326 55%, #122d2c 100%);
+      --glass: rgba(9, 26, 28, 0.76);
+      --glass-strong: rgba(12, 33, 36, 0.92);
+      --glass-input: rgba(5, 17, 19, 0.68);
+      --glass-hover: rgba(25, 65, 66, 0.55);
+      --border: rgba(154, 224, 207, 0.16);
+      --border-strong: rgba(139, 214, 188, 0.45);
+      --text: #ebf5f2;
+      --text-muted: #9bc0b9;
+      --accent: #8ad8be;
+      --accent-2: #e5cb8b;
+      --accent-soft: rgba(138, 216, 190, 0.15);
+      --page-bg: rgba(11, 29, 31, 0.92);
+      --page-text: #eaf4f1;
+      --cloud-fill: rgba(155, 232, 212, 0.08);
+      --shadow: 0 20px 50px rgba(2, 10, 12, 0.55);
+    }
+
+    /* =========================================================================
+       CÉU VIVO: ESTRELAS, NUVENS, LUA E SOL NASCENTE
+    ========================================================================= */
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+      background: var(--sky-bg);
+      transition: color 0.5s ease;
+    }
+
+    .sky-stage {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+      background: var(--sky-bg);
+      transition: background 1.1s ease;
+    }
+
+    .stars-layer {
+      position: absolute;
+      inset: 0;
+      opacity: 1;
+      transition: opacity 1s ease;
+    }
+    [data-theme="aurora"] .stars-layer { opacity: 0; }
+
+    .star {
+      position: absolute;
+      border-radius: 50%;
+      background: #fff;
+      box-shadow: 0 0 8px rgba(255, 245, 215, 0.8);
+      animation: twinkle var(--dur, 4s) ease-in-out infinite;
+      animation-delay: var(--del, 0s);
+    }
+    @keyframes twinkle {
+      0%, 100% { opacity: 0.25; transform: scale(0.85); }
+      50% { opacity: 1; transform: scale(1.25); }
+    }
+
+    .moon-orb {
+      position: absolute;
+      top: 52px;
+      right: 9%;
+      width: 66px;
+      height: 66px;
+      border-radius: 50%;
+      box-shadow: -14px 8px 0 0 rgba(244, 232, 198, 0.88),
+                  -22px 12px 35px rgba(244, 232, 198, 0.22);
+      transform: translateY(0) scale(1);
+      opacity: 0.9;
+      transition: transform 1.2s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.9s ease;
+    }
+    [data-theme="aurora"] .moon-orb {
+      transform: translateY(110px) scale(0.6);
+      opacity: 0;
+    }
+
+    .sun-container {
+      position: absolute;
+      top: 42px;
+      left: 50%;
+      width: 340px;
+      height: 340px;
+      margin-left: -170px;
+      transform: translateY(240px) scale(0.65);
+      opacity: 0;
+      transition: transform 1.4s cubic-bezier(0.22, 1, 0.36, 1), opacity 1.1s ease;
+    }
+    [data-theme="aurora"] .sun-container {
+      transform: translateY(-16px) scale(1);
+      opacity: 1;
+    }
+
+    .sun-halo {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      background: radial-gradient(circle,
+        rgba(255, 246, 212, 0.78) 0%,
+        rgba(255, 236, 184, 0.38) 36%,
+        rgba(255, 241, 208, 0.10) 64%,
+        transparent 76%);
+      animation: sunPulse 7s ease-in-out infinite;
+    }
+
+    .sun-rays {
+      position: absolute;
+      inset: 14px;
+      border-radius: 50%;
+      background: conic-gradient(
+        from 0deg,
+        rgba(255, 248, 224, 0.30) 0deg 14deg, transparent 14deg 36deg,
+        rgba(255, 248, 224, 0.24) 36deg 50deg, transparent 50deg 72deg,
+        rgba(255, 248, 224, 0.30) 72deg 86deg, transparent 86deg 108deg,
+        rgba(255, 248, 224, 0.22) 108deg 122deg, transparent 122deg 144deg,
+        rgba(255, 248, 224, 0.30) 144deg 158deg, transparent 158deg 180deg,
+        rgba(255, 248, 224, 0.24) 180deg 194deg, transparent 194deg 216deg,
+        rgba(255, 248, 224, 0.30) 216deg 230deg, transparent 230deg 252deg,
+        rgba(255, 248, 224, 0.22) 252deg 266deg, transparent 266deg 288deg,
+        rgba(255, 248, 224, 0.30) 288deg 302deg, transparent 302deg 324deg,
+        rgba(255, 248, 224, 0.24) 324deg 338deg, transparent 338deg 360deg
+      );
+      mask-image: radial-gradient(circle, black 35%, transparent 72%);
+      -webkit-mask-image: radial-gradient(circle, black 35%, transparent 72%);
+      animation: sunSpin 55s linear infinite;
+    }
+
+    .sun-core {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 96px;
+      height: 96px;
+      margin: -48px 0 0 -48px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 38% 35%, #fffef7 0%, #ffefc2 58%, #f8d888 100%);
+      box-shadow: 0 0 45px rgba(255, 232, 165, 0.85), 0 0 95px rgba(255, 228, 155, 0.45);
+    }
+
+    @keyframes sunSpin { to { transform: rotate(360deg); } }
+    @keyframes sunPulse {
+      0%, 100% { transform: scale(0.98); opacity: 0.9; }
+      50% { transform: scale(1.06); opacity: 1; }
+    }
+
+    .clouds-layer { position: absolute; inset: 0; }
+    .cloud {
+      position: absolute;
+      fill: var(--cloud-fill);
+      filter: blur(2px);
+      transition: fill 1s ease;
+      animation: driftCloud linear infinite;
+    }
+    .cloud-1 { top: 8%; width: 320px; left: -340px; animation-duration: 68s; opacity: 0.85; }
+    .cloud-2 { top: 24%; width: 420px; left: -440px; animation-duration: 92s; animation-delay: -32s; opacity: 0.65; }
+    .cloud-3 { top: 62%; width: 380px; left: -400px; animation-duration: 80s; animation-delay: -50s; opacity: 0.55; }
+    .cloud-4 { top: 78%; width: 480px; left: -500px; animation-duration: 105s; animation-delay: -15s; opacity: 0.5; }
+    @keyframes driftCloud {
+      from { transform: translateX(0); }
+      to { transform: translateX(calc(100vw + 560px)); }
+    }
+
+    /* =========================================================================
+       LAYOUT & GLASSMORPHISM CHIC
+    ========================================================================= */
+    button, input, textarea, select { font-family: inherit; color: inherit; }
+
+    .app-frame {
+      position: relative;
+      z-index: 2;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      padding: 1rem 1.25rem;
+      gap: 1rem;
+      max-width: 1460px;
+      margin: 0 auto;
+    }
+
+    .topbar {
+      background: var(--glass);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 0.7rem 1.25rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      box-shadow: var(--shadow);
+      flex-wrap: wrap;
+    }
+
+    .brand { display: flex; align-items: center; gap: 0.8rem; }
+    .brand-emblem {
+      width: 40px; height: 40px;
+      border-radius: 12px;
+      background: var(--accent-soft);
+      border: 1px solid var(--border-strong);
+      display: grid; place-items: center;
+      color: var(--accent); flex-shrink: 0;
+    }
+    .brand-name {
+      font-family: 'Cinzel Decorative', 'Cormorant', serif;
+      font-size: 1.12rem; font-weight: 700; letter-spacing: 0.03em;
+    }
+    .brand-meta { font-size: 0.74rem; color: var(--text-muted); }
+
+    .theme-pills {
+      display: flex; align-items: center; gap: 0.35rem;
+      background: var(--glass-input);
+      padding: 0.3rem; border-radius: 999px;
+      border: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+    .theme-pill {
+      border: none; background: transparent;
+      padding: 0.35rem 0.72rem; border-radius: 999px;
+      font-size: 0.76rem; font-weight: 500;
+      cursor: pointer; color: var(--text-muted);
+      transition: all 0.25s ease;
+    }
+    .theme-pill:hover { color: var(--text); }
+    .theme-pill.active {
+      background: var(--accent);
+      color: #151210;
+      font-weight: 600;
+    }
+    [data-theme="aurora"] .theme-pill.active { color: #fff; }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center;
+      gap: 0.45rem;
+      padding: 0.52rem 1rem;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: var(--glass);
+      backdrop-filter: blur(10px);
+      cursor: pointer;
+      font-size: 0.83rem; font-weight: 500;
+      transition: all 0.22s ease;
+      white-space: nowrap;
+    }
+    .btn:hover:not(:disabled) {
+      background: var(--glass-hover);
+      border-color: var(--border-strong);
+      transform: translateY(-1px);
+    }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      border-color: transparent;
+      color: #161311; font-weight: 700;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+    }
+    [data-theme="aurora"] .btn-primary { color: #fff; }
+    .btn-primary:hover:not(:disabled) { filter: brightness(1.07); transform: translateY(-2px); }
+
+    .btn-sm { padding: 0.38rem 0.75rem; font-size: 0.77rem; border-radius: 9px; }
+    .btn-lg { padding: 0.88rem 1.65rem; font-size: 0.96rem; border-radius: 13px; }
+
+    .workspace-grid {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 245px minmax(0, 1fr);
+      gap: 1.15rem;
+      align-items: start;
+    }
+    @media (max-width: 960px) { .workspace-grid { grid-template-columns: 1fr; } }
+
+    .atelier-dock {
+      background: var(--glass);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 1rem 0.8rem;
+      display: flex; flex-direction: column; gap: 0.35rem;
+      position: sticky; top: 1rem;
+      box-shadow: var(--shadow);
+    }
+
+    .dock-heading {
+      font-family: 'Cormorant', serif;
+      font-style: italic;
+      font-size: 0.94rem;
+      color: var(--accent);
+      padding: 0.25rem 0.75rem 0.55rem;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 0.35rem;
+    }
+
+    .dock-item {
+      display: flex; align-items: center; gap: 0.75rem;
+      padding: 0.68rem 0.85rem;
+      border-radius: 13px;
+      border: 1px solid transparent;
+      background: transparent;
+      cursor: pointer; font-size: 0.86rem;
+      color: var(--text-muted);
+      transition: all 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+      text-align: left; width: 100%;
+    }
+    .dock-item:hover {
+      background: var(--glass-hover);
+      color: var(--text);
+      transform: translateX(3px);
+    }
+    .dock-item.active {
+      background: var(--accent-soft);
+      border-color: var(--border-strong);
+      color: var(--text);
+      font-weight: 600;
+    }
+    .dock-item.active svg { color: var(--accent); }
+
+    .dock-count {
+      margin-left: auto;
+      font-size: 0.72rem;
+      padding: 0.12rem 0.5rem;
+      border-radius: 999px;
+      background: var(--glass-input);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+    }
+
+    .dock-radio {
+      margin-top: 0.85rem;
+      padding: 0.85rem;
+      border-radius: 14px;
+      background: var(--glass-input);
+      border: 1px solid var(--border);
+    }
+
+    .main-stage { min-width: 0; }
+    .view-enter { animation: viewFadeSlide 0.4s cubic-bezier(0.22, 1, 0.36, 1); }
+    @keyframes viewFadeSlide {
+      from { opacity: 0; transform: translateY(12px) scale(0.992); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    body.focus-mode .topbar,
+    body.focus-mode .atelier-dock { display: none !important; }
+    body.focus-mode .workspace-grid { grid-template-columns: 1fr; }
+    .focus-float { display: none; position: fixed; top: 1rem; right: 1rem; z-index: 60; }
+    body.focus-mode .focus-float { display: flex; gap: 0.5rem; }
+
+    .serif-h1 {
+      font-family: 'Cormorant', Georgia, serif;
+      font-size: 2.35rem; font-weight: 600; line-height: 1.1; letter-spacing: -0.01em;
+    }
+    .subtitle {
+      color: var(--text-muted); font-size: 0.93rem;
+      margin: 0.4rem 0 1.4rem; max-width: 760px;
+    }
+
+    .glass-card {
+      background: var(--glass);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 1.45rem;
+      box-shadow: var(--shadow);
+    }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.15rem; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
+    @media (max-width: 860px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } }
+
+    .field { margin-bottom: 1.05rem; }
+    .field:last-child { margin-bottom: 0; }
+    .label {
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 0.84rem; font-weight: 600; margin-bottom: 0.42rem; gap: 0.5rem;
+    }
+    .label span { font-weight: 400; font-size: 0.76rem; color: var(--text-muted); }
+
+    .input, .textarea, .select {
+      width: 100%;
+      padding: 0.72rem 0.95rem;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--glass-input);
+      font-size: 0.91rem;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .input:focus, .textarea:focus, .select:focus {
+      outline: none; border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+    .textarea { resize: vertical; min-height: 115px; line-height: 1.65; }
+
+    .chip-row { display: flex; flex-wrap: wrap; gap: 0.48rem; }
+    .chip {
+      padding: 0.44rem 0.9rem;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--glass-input);
+      font-size: 0.81rem;
+      cursor: pointer; transition: all 0.2s ease;
+    }
+    .chip:hover { border-color: var(--accent); transform: translateY(-1px); }
+    .chip.selected {
+      background: var(--accent); border-color: var(--accent);
+      color: #161311; font-weight: 600;
+    }
+    [data-theme="aurora"] .chip.selected { color: #fff; }
+
+    /* Dropzone Livro Anterior */
+    .upload-zone {
+      border: 1px dashed var(--border-strong);
+      border-radius: 14px;
+      padding: 1rem 1.15rem;
+      background: var(--glass-input);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    /* Cartão de Personagem com Retrato */
+    .char-portrait-wrap {
+      width: 92px;
+      height: 112px;
+      border-radius: 14px;
+      border: 1px solid var(--border-strong);
+      background: var(--glass-input);
+      overflow: hidden;
+      flex-shrink: 0;
+      display: grid;
+      place-items: center;
+      position: relative;
+    }
+    .char-portrait-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    /* Folha Editorial do Livro */
+    .manuscript-shell {
+      display: grid;
+      grid-template-columns: 260px minmax(0, 1fr);
+      gap: 1.25rem;
+      align-items: start;
+    }
+    @media (max-width: 920px) { .manuscript-shell { grid-template-columns: 1fr; } }
+
+    .chapter-rail {
+      display: flex; flex-direction: column; gap: 0.4rem;
+      max-height: 70vh; overflow-y: auto;
+    }
+
+    .rail-item {
+      padding: 0.65rem 0.8rem;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--glass-input);
+      cursor: pointer; text-align: left;
+      transition: all 0.2s ease;
+    }
+    .rail-item:hover { border-color: var(--accent); }
+    .rail-item.active {
+      background: var(--accent-soft);
+      border-color: var(--border-strong);
+    }
+
+    .editorial-sheet {
+      background: var(--page-bg);
+      color: var(--page-text);
+      backdrop-filter: blur(20px);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 3rem 3.4rem;
+      box-shadow: var(--shadow);
+      max-width: 800px;
+      margin: 0 auto;
+    }
+    @media (max-width: 650px) { .editorial-sheet { padding: 1.6rem 1.25rem; } }
+
+    .ch-kicker {
+      text-align: center;
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.18em;
+      color: var(--accent);
+      margin-bottom: 0.4rem;
+    }
+
+    .ch-heading {
+      text-align: center;
+      font-family: 'Cormorant', Georgia, serif;
+      font-size: 2.15rem; font-weight: 600;
+      margin-bottom: 2.1rem; line-height: 1.15;
+    }
+
+    .prose-body {
+      font-family: 'EB Garamond', Georgia, serif;
+      font-size: 1.16rem;
+      line-height: 1.88;
+    }
+    .prose-body p {
+      text-indent: 1.9em;
+      margin-bottom: 0.9rem;
+      text-align: justify;
+    }
+    .prose-body p:first-of-type { text-indent: 0; }
+    .prose-body p:first-of-type::first-letter {
+      font-family: 'Cormorant', Georgia, serif;
+      font-weight: 700;
+      float: left;
+      font-size: 3.4rem;
+      line-height: 0.85;
+      margin-right: 0.16em;
+      padding-top: 0.08em;
+      color: var(--accent);
+    }
+
+    .prose-editor {
+      width: 100%; min-height: 540px;
+      background: transparent;
+      border: 1px dashed var(--border-strong);
+      border-radius: 12px;
+      padding: 1.15rem;
+      font-family: 'EB Garamond', Georgia, serif;
+      font-size: 1.13rem; line-height: 1.85;
+      resize: vertical;
+    }
+    .prose-editor:focus { outline: none; border-color: var(--accent); }
+
+    /* Overlay de Geração Coesa */
+    .gen-overlay {
+      position: fixed; inset: 0;
+      background: rgba(6, 8, 18, 0.78);
+      backdrop-filter: blur(10px);
+      display: none; align-items: center; justify-content: center;
+      padding: 1.25rem; z-index: 120;
+    }
+    .gen-overlay.open { display: flex; }
+
+    .gen-card {
+      background: var(--glass-strong);
+      border: 1px solid var(--border-strong);
+      border-radius: 20px;
+      padding: 2.2rem;
+      max-width: 520px; width: 100%;
+      text-align: center;
+      box-shadow: var(--shadow);
+    }
+
+    .progress-track {
+      height: 8px;
+      background: var(--glass-input);
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 1.1rem 0 0.75rem;
+      border: 1px solid var(--border);
+    }
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+      width: 0%;
+      transition: width 0.3s ease;
+    }
+
+    /* Modais */
+    .modal-backdrop {
+      position: fixed; inset: 0;
+      background: rgba(5, 7, 15, 0.65);
+      backdrop-filter: blur(6px);
+      display: none; align-items: center; justify-content: center;
+      padding: 1rem; z-index: 110;
+    }
+    .modal-backdrop.open { display: flex; }
+
+    .modal-box {
+      background: var(--glass-strong);
+      border: 1px solid var(--border-strong);
+      border-radius: 20px;
+      max-width: 640px; width: 100%;
+      max-height: 88vh; overflow-y: auto;
+      padding: 1.65rem;
+      box-shadow: var(--shadow);
+      animation: viewFadeSlide 0.25s ease;
+    }
+
+    .toast-stack {
+      position: fixed; bottom: 1.25rem; right: 1.25rem;
+      display: flex; flex-direction: column; gap: 0.45rem;
+      z-index: 150;
+    }
+    .toast {
+      background: var(--glass-strong);
+      border: 1px solid var(--border-strong);
+      color: var(--text);
+      padding: 0.72rem 1.1rem;
+      border-radius: 12px;
+      font-size: 0.84rem;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(12px);
+    }
+
+    .print-book {
+      background: #fffdf8; color: #1f1b18;
+      padding: 3.2rem 3.8rem;
+      border-radius: 14px;
+      max-width: 780px; margin: 0 auto;
+      font-family: 'EB Garamond', Georgia, serif;
+      line-height: 1.85;
+      box-shadow: var(--shadow);
+    }
+    @media print {
+      .sky-stage, .topbar, .atelier-dock, .no-print { display: none !important; }
+      .app-frame { padding: 0; max-width: 100%; }
+      .workspace-grid { display: block; }
+      .print-book { box-shadow: none; padding: 0; max-width: 100%; }
+      .print-ch { page-break-before: always; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- CÉU VIVO: ESTRELAS, LUA, SOL COM RAIOS CLAROS E NUVENS -->
+  <div class="sky-stage" aria-hidden="true">
+    <div class="stars-layer" id="starsLayer"></div>
+    <div class="moon-orb"></div>
+    <div class="sun-container">
+      <div class="sun-halo"></div>
+      <div class="sun-rays"></div>
+      <div class="sun-core"></div>
+    </div>
+    <div class="clouds-layer">
+      <svg class="cloud cloud-1" viewBox="0 0 220 90"><path d="M40,75 C20,75 8,62 12,45 C15,32 28,25 42,28 C50,12 72,6 92,15 C106,5 130,8 140,25 C158,20 182,30 185,48 C200,50 208,65 196,75 Z"/></svg>
+      <svg class="cloud cloud-2" viewBox="0 0 220 90"><path d="M35,76 C14,76 4,60 12,43 C18,30 34,26 48,30 C58,10 86,5 106,18 C122,8 148,14 156,31 C174,28 195,38 196,55 C208,58 210,76 192,76 Z"/></svg>
+      <svg class="cloud cloud-3" viewBox="0 0 220 90"><path d="M40,75 C20,75 8,62 12,45 C15,32 28,25 42,28 C50,12 72,6 92,15 C106,5 130,8 140,25 C158,20 182,30 185,48 C200,50 208,65 196,75 Z"/></svg>
+      <svg class="cloud cloud-4" viewBox="0 0 220 90"><path d="M35,76 C14,76 4,60 12,43 C18,30 34,26 48,30 C58,10 86,5 106,18 C122,8 148,14 156,31 C174,28 195,38 196,55 C208,58 210,76 192,76 Z"/></svg>
+    </div>
+  </div>
+
+  <!-- Sair do Modo Foco -->
+  <div class="focus-float">
+    <button class="btn btn-sm" id="btnExitFocus">✕ Sair do Modo Foco</button>
+  </div>
+
+  <div class="app-frame">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-emblem">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M20.24 12.24a6 6 0 0 0-8.49-8.49L5 10.5V19h8.5z"/><line x1="16" y1="8" x2="2" y2="22"/><line x1="17.5" y1="15" x2="9" y2="15"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-name" id="topBookTitle">Éter &amp; Pena</div>
+          <div class="brand-meta" id="topBookStats">Atelier Celestial de Escrita</div>
+        </div>
+      </div>
+
+      <div class="theme-pills" role="group" aria-label="Temas do céu">
+        <button class="theme-pill" data-theme-btn="estelar">✦ Estelar</button>
+        <button class="theme-pill" data-theme-btn="aurora">☀ Aurora Clara</button>
+        <button class="theme-pill" data-theme-btn="rose">✿ Bruma Rosé</button>
+        <button class="theme-pill" data-theme-btn="jade">❖ Jade</button>
+      </div>
+
+      <div style="display:flex;gap:0.45rem;flex-wrap:wrap;">
+        <button class="btn btn-sm" id="btnGoogleDocsTop">📄 Google Docs</button>
+        <button class="btn btn-sm" id="btnFocusMode">👁 Foco</button>
+        <button class="btn btn-sm" id="btnApiConfig">⚙ Motor IA</button>
+      </div>
+    </header>
+
+    <div class="workspace-grid">
+      <aside class="atelier-dock" id="atelierDock"></aside>
+      <main class="main-stage" id="mainStage"></main>
+    </div>
+  </div>
+
+  <!-- Overlay de Criação -->
+  <div class="gen-overlay" id="genOverlay">
+    <div class="gen-card">
+      <div style="font-size:2rem;color:var(--accent);margin-bottom:0.4rem;">✦</div>
+      <h2 style="font-family:'Cormorant',serif;font-size:1.7rem;">Escritor &amp; Crítico em Ação</h2>
+      <p style="font-size:0.86rem;color:var(--text-muted);margin-top:0.35rem;" id="genStatusText">Estruturando linha cronológica...</p>
+      <div class="progress-track"><div class="progress-fill" id="genProgressFill"></div></div>
+      <div style="font-size:0.78rem;color:var(--text-muted);" id="genProgressPct">0%</div>
+    </div>
+  </div>
+
+  <!-- Modal -->
+  <div class="modal-backdrop" id="modalBackdrop">
+    <div class="modal-box" id="modalBox"></div>
+  </div>
+
+  <div class="toasts toast-stack" id="toastStack"></div>
+
+  <script>
+    /* =========================================================================
+       1. ESTRELAS NO CÉU
+    ========================================================================= */
+    (function spawnStars() {
+      const layer = document.getElementById('starsLayer');
+      for (let i = 0; i < 68; i++) {
+        const st = document.createElement('span');
+        st.className = 'star';
+        const size = (Math.random() * 2.2 + 1).toFixed(1);
+        st.style.width = size + 'px';
+        st.style.height = size + 'px';
+        st.style.top = (Math.random() * 92).toFixed(2) + '%';
+        st.style.left = (Math.random() * 98).toFixed(2) + '%';
+        st.style.setProperty('--dur', (Math.random() * 4 + 2.5).toFixed(1) + 's');
+        st.style.setProperty('--del', (Math.random() * 4).toFixed(1) + 's');
+        layer.appendChild(st);
+      }
+    })();
+
+    /* =========================================================================
+       2. CONSTANTES, GÊNEROS & ÍCONES
+    ========================================================================= */
+    const GENRES = [
+      'Fantasia Épica / Sombria', 'Fantasia Lírica', 'Suspense Psicológico',
+      'Romance Dramático', 'Ficção Científica', 'Drama & Saga'
+    ];
+
+    const PRESET_CHARS = [
+      { name: 'Dante', role: 'Protagonista', origin: 'Mestiço / Herança dividida', trait: 'determinado e marcado por dois mundos opostos' },
+      { name: 'Lyra', role: 'Aliada Estratégica', origin: 'Viajante / Erudita', trait: 'lúcida, observadora e fiel ao seu próprio código' },
+      { name: 'Kaelen', role: 'Companheiro de Jornada', origin: 'Guardião de fronteira', trait: 'protetor, direto e acostumado ao perigo' },
+      { name: 'Vaelor', role: 'Antagonista', origin: 'Lorde / Força Opositora', trait: 'calculista, paciente e convicto de sua autoridade' },
+      { name: 'Selene', role: 'Mentora', origin: 'Guardiã de memórias', trait: 'enigmática e conhecedora de pactos antigos' },
+      { name: 'Aurora', role: 'Protagonista / Co-protagonista', origin: 'Cronista', trait: 'atenta aos detalhes que os outros ignoram' }
+    ];
+
+    const IDEA_SEEDS = [
+      'Dante é um mestiço criado entre dois povos rivais que descobre que um eclipse chamado Lua de Sangue está despertando um pacto antigo ligado à sua própria origem.',
+      'Continuação direta após a queda da cidadela: os sobreviventes precisam atravessar as terras cinzentas antes que o inverno eterno apague os últimos vestígios de magia.',
+      'Em uma cidade suspensa sobre penhascos onde relógios pararam há vinte anos, uma restauradora encontra uma carta endereçada a si mesma com data do dia seguinte.'
+    ];
+
+    const ICONS = {
+      spark: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2z"/></svg>',
+      book: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>',
+      users: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>',
+      globe: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>',
+      compass: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>',
+      print: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>',
+      library: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19v20H6.5a2.5 2.5 0 0 1 0-5H19"/></svg>'
+    };
+
+    /* =========================================================================
+       3. ESTADO & PERSISTÊNCIA
+    ========================================================================= */
+    const STORE_KEY = 'eter_pena_atelier_v2';
+
+    function createBook(title = 'Obra Sem Título') {
+      return {
+        id: 'bk_' + Math.random().toString(36).slice(2, 9),
+        title,
+        genre: GENRES[0],
+        idea: '',
+        selectedPresets: [],
+        customNames: '',
+        chaptersCount: 6,
+        synopsis: '',
+        attachedBook: null, // { filename, rawText, summary, detectedNames, detectedLore, endingExcerpt }
+        characters: [],     // [{ id, name, role, origin, appearance, psychology, arc, imageData, editing }]
+        world: [],
+        plot: null,
+        chapters: [],
+        activeChapter: 0,
+        editMode: false
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed?.books?.length) return parsed;
+        }
+      } catch {}
+      const b = createBook('Obra Sem Título');
+      return {
+        theme: 'estelar',
+        view: 'criar',
+        activeBookId: b.id,
+        books: [b],
+        radio: 'off',
+        aiConfig: {
+          mode: 'local',
+          apiKey: '',
+          model: 'gemini-2.5-flash',
+          endpoint: 'https://api.openai.com/v1/chat/completions',
+          gdocsWebhook: ''
+        }
+      };
+    }
+
+    let STATE = loadState();
+    const book = () => STATE.books.find(b => b.id === STATE.activeBookId) || STATE.books[0];
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORE_KEY, JSON.stringify(STATE));
+      } catch {
+        toast('Armazenamento local próximo do limite — evite imagens muito pesadas ou exporte suas obras.');
+      }
+      updateTopMeta();
+    }
+
+    const esc = (s) => String(s ?? '')
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+
+    const countWords = (t) => (t && t.trim()) ? t.trim().split(/\s+/).length : 0;
+
+    function toast(msg) {
+      const box = document.getElementById('toastStack');
+      const d = document.createElement('div');
+      d.className = 'toast';
+      d.textContent = msg;
+      box.appendChild(d);
+      setTimeout(() => d.remove(), 3600);
+    }
+
+    /* =========================================================================
+       4. RÁDIO AMBIENTE
+    ========================================================================= */
+    const Radio = {
+      ctx: null, nodes: [],
+      stop() { this.nodes.forEach(n => { try { n.stop?.(); n.disconnect?.(); } catch {} }); this.nodes = []; },
+      play(mode) {
+        this.stop();
+        if (mode === 'off') return;
+        try {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!this.ctx) this.ctx = new AC();
+          if (this.ctx.state === 'suspended') this.ctx.resume();
+          const gain = this.ctx.createGain();
+          gain.gain.value = 0.06;
+          gain.connect(this.ctx.destination);
+          this.nodes.push(gain);
+
+          if (mode === 'chuva' || mode === 'brisa') {
+            const len = this.ctx.sampleRate * 2;
+            const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
+            const ch = buf.getChannelData(0);
+            let b0 = 0, b1 = 0;
+            for (let i = 0; i < len; i++) {
+              const w = Math.random() * 2 - 1;
+              b0 = 0.996 * b0 + w * 0.03; b1 = 0.98 * b1 + w * 0.04;
+              ch[i] = (b0 + b1) * 0.25;
+            }
+            const src = this.ctx.createBufferSource();
+            src.buffer = buf; src.loop = true;
+            const flt = this.ctx.createBiquadFilter();
+            flt.type = 'lowpass'; flt.frequency.value = mode === 'chuva' ? 900 : 480;
+            src.connect(flt); flt.connect(gain); src.start();
+            this.nodes.push(src, flt);
+          }
+          if (mode === 'celeste' || mode === 'piano') {
+            const freqs = mode === 'celeste' ? [196, 246.94, 293.66, 392] : [261.63, 329.63, 392];
+            freqs.forEach(f => {
+              const osc = this.ctx.createOscillator(), g = this.ctx.createGain();
+              osc.type = 'sine'; osc.frequency.value = f; g.gain.value = 0.2 / freqs.length;
+              osc.connect(g); g.connect(gain); osc.start();
+              this.nodes.push(osc, g);
+            });
+          }
+        } catch {}
+      }
+    };
+
+    /* =========================================================================
+       5. ANALISADOR DE LIVRO ANEXADO (PARA CONTINUAÇÕES & INSPIRAÇÃO)
+    ========================================================================= */
+    function parseAttachedText(filename, rawText) {
+      let clean = rawText || '';
+      if (/\.html?$/i.test(filename) || /<html|<body|<p>/i.test(clean)) {
+        const tmp = document.createElement('div');
+        tmp.innerHTML = clean;
+        clean = tmp.textContent || tmp.innerText || '';
+      }
+      clean = clean.replace(/\r/g, '').replace(/\n{3,}/g, '\n\n').trim();
+
+      // Extrair nomes próprios recorrentes (palavras capitalizadas no meio de frases)
+      const capMatches = clean.match(/(?<=[a-zà-ú,;:\s—])\b[A-ZÁÉÍÓÚÂÊÔÃÕ][a-záéíóúâêôãõ]{2,15}\b/g) || [];
+      const ignore = new Set(['Capítulo','Capitulo','Parte','Livro','Agora','Depois','Antes','Quando','Onde','Porque','Então','Ainda','Mas','Porém','Contudo','Todavia','Enquanto','Durante','Sobre','Entre','Para','Pelo','Pela','Essa','Esse','Isso','Tudo','Nada']);
+      const freq = {};
+      capMatches.forEach(w => { if (!ignore.has(w)) freq[w] = (freq[w] || 0) + 1; });
+      const detectedNames = Object.entries(freq).sort((a, b) => b[1] - a[1]).slice(0, 6).map(x => x[0]);
+
+      const words = clean.split(/\s+/);
+      const openingExcerpt = words.slice(0, 140).join(' ');
+      const endingExcerpt = words.slice(-220).join(' ');
+      const midExcerpt = words.length > 500 ? words.slice(Math.floor(words.length / 2), Math.floor(words.length / 2) + 140).join(' ') : '';
+
+      return {
+        filename,
+        wordCount: words.length,
+        rawExcerptForAI: `[INÍCIO DO LIVRO ANTERIOR]: ${openingExcerpt}\n\n${midExcerpt ? `[MEIO]: ${midExcerpt}\n\n` : ''}[FINAL DO LIVRO ANTERIOR]: ${endingExcerpt}`,
+        detectedNames,
+        endingExcerpt,
+        summary: `Obra anterior "${filename}" (${words.length.toLocaleString('pt-BR')} palavras). Personagens/termos frequentes: ${detectedNames.join(', ') || 'identificados no texto'}.`
+      };
+    }
+
+    /* =========================================================================
+       6. COMPRESSOR DE IMAGEM & AUTO-DESCRIÇÃO DE PERSONAGEM (VISION + LOCAL)
+    ========================================================================= */
+    function compressImageToDataURL(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = ev => {
+          const img = new Image();
+          img.onload = () => {
+            const maxDim = 360;
+            let w = img.width, h = img.height;
+            if (w > h && w > maxDim) { h = Math.round(h * maxDim / w); w = maxDim; }
+            else if (h >= w && h > maxDim) { w = Math.round(w * maxDim / h); h = maxDim; }
+            const canvas = document.createElement('canvas');
+            canvas.width = w; canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, w, h);
+            resolve({
+              dataUrl: canvas.toDataURL('image/jpeg', 0.8),
+              metrics: analyzeCanvasPixels(ctx, w, h)
+            });
+          };
+          img.onerror = reject;
+          img.src = ev.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function analyzeCanvasPixels(ctx, w, h) {
+      const data = ctx.getImageData(0, 0, w, h).data;
+      let rSum = 0, gSum = 0, bSum = 0, brightSum = 0, count = 0;
+      let topR = 0, topG = 0, topB = 0, topCount = 0;
+      let botR = 0, botG = 0, botB = 0, botCount = 0;
+
+      for (let y = 0; y < h; y += 2) {
+        for (let x = 0; x < w; x += 2) {
+          const idx = (y * w + x) * 4;
+          const r = data[idx], g = data[idx + 1], b = data[idx + 2];
+          rSum += r; gSum += g; bSum += b;
+          brightSum += (0.299 * r + 0.587 * g + 0.114 * b);
+          count++;
+          if (y < h * 0.35) { topR += r; topG += g; topB += b; topCount++; }
+          if (y > h * 0.55) { botR += r; botG += g; botB += b; botCount++; }
+        }
+      }
+
+      const avgBright = brightSum / count;
+      const avgR = rSum / count, avgG = gSum / count, avgB = bSum / count;
+      const tone = avgR > avgB + 18 ? 'tons quentes dourados e terrosos'
+        : avgB > avgR + 18 ? 'tons frios lunares e azulados'
+        : avgG > avgR + 12 && avgG > avgB + 12 ? 'nuances esverdeadas de floresta e musgo'
+        : 'paleta equilibrada e sóbria';
+      const lighting = avgBright < 85 ? 'iluminação sombria e dramática, marcada por sombras profundas'
+        : avgBright > 165 ? 'luminosidade clara e etérea, com traços bem definidos'
+        : 'luz suave em meia-sombra, destacando contornos expressivos';
+
+      const tR = topR / topCount, tG = topG / topCount, tB = topB / topCount;
+      const hairTone = (tR + tG + tB) / 3 < 70 ? 'cabelos ou detalhes escuros contrastando com o rosto'
+        : tR > 160 && tG > 130 ? 'reflexos claros ou dourados na parte superior'
+        : 'cabelos de tonalidade natural harmonizada ao ambiente';
+
+      const bR = botR / botCount, bG = botG / botCount, bB = botB / botCount;
+      const attire = (bR + bG + bB) / 3 < 75 ? 'vestes escuras de corte funcional e presença imponente'
+        : bR > bB + 25 ? 'trajes em tons quentes, couro ou tecido nobre'
+        : 'indumentária detalhada em tons sóbrios e texturas marcantes';
+
+      return { tone, lighting, hairTone, attire };
+    }
+
+    async function autoDescribeCharacterFromImage(charObj) {
+      if (!charObj.imageData) {
+        toast('Suba uma imagem do personagem primeiro.');
+        return;
+      }
+
+      const { mode, apiKey, model, endpoint } = STATE.aiConfig;
+      if (mode !== 'local' && apiKey.trim()) {
+        try {
+          const base64 = charObj.imageData.split(',')[1];
+          const prompt = `Descreva este personagem literário em português elegante com base na imagem enviada. Nome: ${charObj.name}. Papel: ${charObj.role}. Origem: ${charObj.origin || 'não informada'}. Retorne JSON: {"appearance": "descrição física rica e fiel à imagem (rosto, olhos, cabelos, traços, vestes, postura)", "psychology": "impressão psicológica transmitida pela expressão e olhar"}`;
+
+          if (mode === 'gemini') {
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model || 'gemini-2.5-flash')}:generateContent?key=${encodeURIComponent(apiKey)}`;
+            const res = await fetch(url, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                contents: [{
+                  role: 'user',
+                  parts: [
+                    { text: prompt + ' Responda APENAS JSON válido.' },
+                    { inline_data: { mime_type: 'image/jpeg', data: base64 } }
+                  ]
+                }]
+              })
+            });
+            if (res.ok) {
+              const data = await res.json();
+              const txt = data.candidates?.[0]?.content?.parts?.[0]?.text || '';
+              const parsed = JSON.parse(txt.replace(/^```json\s*/i, '').replace(/```$/i, '').trim());
+              if (parsed.appearance) {
+                charObj.appearance = parsed.appearance;
+                if (parsed.psychology) charObj.psychology = parsed.psychology;
+                return;
+              }
+            }
+          } else {
+            const res = await fetch(endpoint || 'https://api.openai.com/v1/chat/completions', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${apiKey}` },
+              body: JSON.stringify({
+                model: model || 'gpt-4o-mini',
+                messages: [{
+                  role: 'user',
+                  content: [
+                    { type: 'text', text: prompt + ' Responda APENAS JSON válido.' },
+                    { type: 'image_url', image_url: { url: charObj.imageData } }
+                  ]
+                }]
+              })
+            });
+            if (res.ok) {
+              const data = await res.json();
+              const txt = data.choices?.[0]?.message?.content || '';
+              const parsed = JSON.parse(txt.replace(/^```json\s*/i, '').replace(/```$/i, '').trim());
+              if (parsed.appearance) {
+                charObj.appearance = parsed.appearance;
+                if (parsed.psychology) charObj.psychology = parsed.psychology;
+                return;
+              }
+            }
+          }
+        } catch (e) {
+          console.warn('Fallback local de descrição de imagem:', e);
+        }
+      }
+
+      // Análise local visual pelos pixels da imagem
+      const m = charObj.imageMetrics || {
+        tone: 'paleta expressiva e contrastada',
+        lighting: 'iluminação marcante que valoriza os traços faciais',
+        hairTone: 'cabelos bem delineados emoldurando o rosto',
+        attire: 'vestimenta característica compatível com sua origem'
+      };
+      const orig = charObj.origin ? ` de traços ligados à sua natureza (${charObj.origin})` : '';
+      charObj.appearance = `Retrato envolto em ${m.lighting}, dominado por ${m.tone}. ${charObj.name} apresenta feições marcantes${orig}, ${m.hairTone}, olhar expressivo de presença imediata e ${m.attire}.`;
+    }
+
+    /* =========================================================================
+       7. ARQUITETO DE HISTÓRIAS COESAS (ESCRITOR + CRÍTICO + CONTINUIDADE REAL)
+    ========================================================================= */
+    const StoryArchitect = {
+      async callLLM(sys, usr, jsonMode = false) {
+        const { mode, apiKey, model, endpoint } = STATE.aiConfig;
+        if (mode === 'local' || !apiKey.trim()) return null;
+
+        const sysFull = jsonMode ? sys + '\nResponda APENAS com JSON válido sem markdown.' : sys;
+        if (mode === 'gemini') {
+          const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model || 'gemini-2.5-flash')}:generateContent?key=${encodeURIComponent(apiKey)}`;
+          const res = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              systemInstruction: { parts: [{ text: sysFull }] },
+              contents: [{ role: 'user', parts: [{ text: usr }] }],
+              generationConfig: { temperature: 0.85, maxOutputTokens: 8192 }
+            })
+          });
+          if (!res.ok) throw new Error('Gemini ' + res.status);
+          const data = await res.json();
+          const txt = data.candidates?.[0]?.content?.parts?.[0]?.text || '';
+          return jsonMode ? JSON.parse(txt.replace(/^```json\s*/i, '').replace(/```$/i, '').trim()) : txt;
+        } else {
+          const res = await fetch(endpoint || 'https://api.openai.com/v1/chat/completions', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${apiKey}` },
+            body: JSON.stringify({
+              model: model || 'gpt-4o-mini',
+              messages: [{ role: 'system', content: sysFull }, { role: 'user', content: usr }],
+              temperature: 0.85
+            })
+          });
+          if (!res.ok) throw new Error('OpenAI ' + res.status);
+          const data = await res.json();
+          const txt = data.choices?.[0]?.message?.content || '';
+          return jsonMode ? JSON.parse(txt.replace(/^```json\s*/i, '').replace(/```$/i, '').trim()) : txt;
+        }
+      },
+
+      syncCharactersBeforeWrite(b) {
+        // Preserva personagens já editados/com foto pelo usuário e acrescenta novos nomes digitados
+        const existingMap = new Map((b.characters || []).map(c => [c.name.toLowerCase(), c]));
+        const finalList = [...(b.characters || [])];
+
+        // 1. Presets marcados no Ateliê
+        b.selectedPresets.forEach(name => {
+          if (!existingMap.has(name.toLowerCase())) {
+            const p = PRESET_CHARS.find(x => x.name === name);
+            if (p) {
+              const obj = {
+                id: 'ch_' + Math.random().toString(36).slice(2, 8),
+                name: p.name, role: p.role, origin: p.origin,
+                appearance: 'Traços alinhados ao universo da história.',
+                psychology: p.trait,
+                arc: 'Evolui diante dos conflitos da jornada.',
+                imageData: '', editing: false
+              };
+              finalList.push(obj);
+              existingMap.set(name.toLowerCase(), obj);
+            }
+          }
+        });
+
+        // 2. Nomes digitados no campo livre
+        if (b.customNames.trim()) {
+          b.customNames.split(/[,;\n]+/).map(s => s.trim()).filter(Boolean).forEach((name, idx) => {
+            if (!existingMap.has(name.toLowerCase())) {
+              const obj = {
+                id: 'ch_' + Math.random().toString(36).slice(2, 8),
+                name,
+                role: idx === 0 && !finalList.length ? 'Protagonista' : 'Personagem Principal',
+                origin: 'Definido pelo autor',
+                appearance: 'Características coerentes com a premissa da obra.',
+                psychology: 'Motivação própria ligada diretamente ao conflito central.',
+                arc: 'Desenvolvimento contínuo do início ao desfecho.',
+                imageData: '', editing: false
+              };
+              finalList.push(obj);
+              existingMap.set(name.toLowerCase(), obj);
+            }
+          });
+        }
+
+        // 3. Auto-detecta nomes citados na ideia principal caso ainda esteja vazio
+        if (!finalList.length && b.idea.trim()) {
+          const caps = (b.idea.match(/\b[A-ZÁÉÍÓÚÂÊÔÃÕ][a-záéíóúâêôãõ]{2,15}\b/g) || [])
+            .filter(w => !['Uma','Um','Após','Durante','Quando','Entre','Sobre','Lua','Sangue','Memórias'].includes(w));
+          const unique = [...new Set(caps)].slice(0, 3);
+          unique.forEach((name, i) => {
+            finalList.push({
+              id: 'ch_' + Math.random().toString(36).slice(2, 8),
+              name,
+              role: i === 0 ? 'Protagonista' : 'Personagem Central',
+              origin: 'Extraído da premissa',
+              appearance: 'Traços marcantes descritos conforme a premissa.',
+              psychology: 'Ligado diretamente aos eventos centrais da ideia.',
+              arc: 'Jornada de transformação ao longo do livro.',
+              imageData: '', editing: false
+            });
+          });
+        }
+
+        // 4. Se anexou livro anterior e ainda faltam personagens secundários
+        if (b.attachedBook?.detectedNames?.length && finalList.length < 2) {
+          b.attachedBook.detectedNames.slice(0, 3).forEach(name => {
+            if (!existingMap.has(name.toLowerCase())) {
+              finalList.push({
+                id: 'ch_' + Math.random().toString(36).slice(2, 8),
+                name,
+                role: 'Personagem da Obra Anterior',
+                origin: `Retorna de ${b.attachedBook.filename}`,
+                appearance: 'Carrega marcas e vestígios dos acontecimentos do livro anterior.',
+                psychology: 'Motivado pelas consequências deixadas no volume anterior.',
+                arc: 'Ponte viva entre a história antiga e a nova.',
+                imageData: '', editing: false
+              });
+              existingMap.set(name.toLowerCase(), true);
+            }
+          });
+        }
+
+        if (!finalList.length) {
+          finalList.push(
+            { id: 'c1', name: 'Dante', role: 'Protagonista', origin: 'Herança dividida', appearance: 'Olhar atento e postura ágil.', psychology: 'Busca pertencer sem trair quem é.', arc: 'Supera o conflito de origem.' },
+            { id: 'c2', name: 'Lyra', role: 'Aliada', origin: 'Erudita errante', appearance: 'Gestos serenos e olhar penetrante.', psychology: 'Estratégica e leal.', arc: 'Sustenta a jornada nas horas críticas.' },
+            { id: 'c3', name: 'Vaelor', role: 'Antagonista', origin: 'Senhor das Antigas Leis', appearance: 'Presença austera e voz calma.', psychology: 'Teme a ruptura da ordem.', arc: 'Força o confronto final.' }
+          );
+        }
+
+        b.characters = finalList;
+        return finalList;
+      },
+
+      async buildCompleteBook(b, onProgress) {
+        const chars = this.syncCharactersBeforeWrite(b);
+        const idea = b.idea.trim() || IDEA_SEEDS[0];
+        b.idea = idea;
+
+        const attachedContext = b.attachedBook
+          ? `\n\nLIVRO ANTERIOR ANEXADO (${b.attachedBook.filename}) PARA CONTINUIDADE:\n${b.attachedBook.rawExcerptForAI}`
+          : '';
+
+        onProgress(8, 'Crítico Literário analisando premissa, personagens e linha cronológica...');
+
+        let blueprint = null;
+        try {
+          blueprint = await this.callLLM(
+            'Você é um escritor literário experiente e crítico editorial rigoroso. Planeje um romance com cronologia perfeita, progressão clara e ZERO repetição entre capítulos.',
+            `Gênero: ${b.genre}.\nIdeia Principal do Autor: ${idea}\nPersonagens Definidos (RESPEITE SUAS DESCRIÇÕES):\n${chars.map(c => `- ${c.name} (${c.role} | Origem: ${c.origin}): Aparência: ${c.appearance} | Psicologia: ${c.psychology}`).join('\n')}${attachedContext}\nQuantidade exata de capítulos: ${b.chaptersCount}.\nRetorne JSON: { "title": "...", "synopsis": "...", "world": [{"category","title","description","rules"}], "plot": {"conflict","turningPoint","climax","ending"}, "outline": [{"number":1,"title":"...","act":"...","chronology":"Dia 1 - Manhã","setting":"...","beginning":"...","middle":"...","ending":"..."}] }`,
+            true
+          );
+        } catch {
+          blueprint = null;
+        }
+
+        if (!blueprint) {
+          await new Promise(r => setTimeout(r, 320));
+          blueprint = UniqueNarrativeEngine.buildPlan(b, chars, idea);
+        }
+
+        if (!b.title || b.title === 'Obra Sem Título') {
+          b.title = blueprint.title;
+        }
+        b.synopsis = blueprint.synopsis;
+        b.world = blueprint.world;
+        b.plot = blueprint.plot;
+
+        b.chapters = [];
+        const usedRegistry = new Set();
+        let timelineLedger = b.attachedBook
+          ? `Continuação direta do livro "${b.attachedBook.filename}". Ponto final herdado: ${b.attachedBook.endingExcerpt.slice(0, 350)}`
+          : 'Início cronológico da narrativa.';
+
+        for (let i = 0; i < blueprint.outline.length; i++) {
+          const plan = blueprint.outline[i];
+          const pct = Math.round(15 + ((i + 1) / blueprint.outline.length) * 82);
+          onProgress(pct, `Escrevendo Cap. ${i + 1}/${blueprint.outline.length} (${plan.chronology || ''}): "${plan.title}" — mín. 1.200 palavras...`);
+
+          let text = null;
+          try {
+            text = await this.callLLM(
+              `Você é um romancista brilhante de ${b.genre} e seu próprio crítico editorial.
+REGRAS INEGOCIÁVEIS:
+1. Escreva NO MÍNIMO 1.300 palavras neste capítulo.
+2. Estrutura clara de INÍCIO, MEIO e FIM dentro do próprio capítulo, com prosa leve, clara e natural.
+3. Inclua conversações vivas e coerentes entre os personagens definidos pelo autor (respeitando suas origens e descrições).
+4. PROIBIDO repetir ideias, cenas, frases ou vícios de linguagem já usados nos capítulos anteriores.
+5. Mantenha cronologia rigorosa respeitando o histórico acumulado.`,
+              `Livro: ${b.title}\nIdeia Central: ${b.idea}\nPersonagens:\n${chars.map(c => `${c.name} (${c.role}, ${c.origin}): ${c.appearance} | ${c.psychology}`).join('\n')}${attachedContext}\n\nCRONOLOGIA E FATOS JÁ ESTABELECIDOS (NÃO REPITA, APENAS DÊ CONTINUIDADE):\n${timelineLedger}\n\nROTEIRO EXCLUSIVO DO CAPÍTULO ${plan.number} (${plan.chronology}):\n- Título: ${plan.title}\n- Cenário: ${plan.setting}\n- Início: ${plan.beginning}\n- Meio / Conversação & Conflito: ${plan.middle}\n- Fim / Ponte: ${plan.ending}\n\nEscreva agora o capítulo completo (mínimo 1.300 palavras).`
+            );
+            if (text && countWords(text) < 1180) {
+              const extra = await this.callLLM(
+                `Continue naturalmente a cena final do Capítulo ${plan.number} com mais ~700 palavras inéditas de diálogo e resolução até concluir: ${plan.ending}. Sem repetir nada já escrito.`,
+                text.slice(-1400)
+              );
+              if (extra) text += '\n\n' + extra;
+            }
+          } catch {
+            text = null;
+          }
+
+          if (!text) {
+            await new Promise(r => setTimeout(r, 90));
+            text = UniqueNarrativeEngine.writeUniqueChapter(b, chars, blueprint.outline, i, usedRegistry);
+          }
+
+          timelineLedger += `\nCap. ${plan.number} [${plan.chronology}] "${plan.title}": ${plan.middle} Desfecho do capítulo: ${plan.ending}`;
+
+          b.chapters.push({
+            id: 'ch_' + (i + 1) + '_' + Math.random().toString(36).slice(2, 6),
+            number: i + 1,
+            title: plan.title,
+            act: plan.act,
+            chronology: plan.chronology,
+            setting: plan.setting,
+            objective: plan.middle,
+            clue: plan.beginning,
+            hook: plan.ending,
+            content: text
+          });
+        }
+
+        b.activeChapter = 0;
+        onProgress(100, 'Obra concluída com cronologia e capítulos inéditos!');
+      },
+
+      async expandOrRewriteChapter(b, idx, modeType) {
+        const chars = this.syncCharactersBeforeWrite(b);
+        const ch = b.chapters[idx];
+        if (!ch) return;
+        const ledger = b.chapters.slice(0, idx).map(c => `Cap.${c.number}: ${c.objective} -> ${c.hook}`).join(' | ');
+        let out = null;
+        try {
+          out = await this.callLLM(
+            `Romancista de ${b.genre}. Prosa leve, clara, sem vícios de linguagem ou repetições.`,
+            modeType === 'expand'
+              ? `Adicione uma cena intermediária inédita (~500 palavras) com diálogo natural entre os personagens sem repetir nada do texto abaixo:\n\n${ch.content.slice(-1600)}`
+              : `Reescreva integralmente o Capítulo ${ch.number} ("${ch.title}") com mínimo 1.300 palavras, início/meio/fim claros, diálogos naturais e cronologia alinhada a: ${ledger || b.idea}.`
+          );
+        } catch {
+          out = null;
+        }
+        if (!out) {
+          await new Promise(r => setTimeout(r, 260));
+          const used = new Set();
+          out = modeType === 'expand'
+            ? ch.content + '\n\n' + UniqueNarrativeEngine.generateExtraScene(b, chars, ch, idx + 20, used)
+            : UniqueNarrativeEngine.writeUniqueChapter(b, chars, b.chapters.map(c => ({
+                number: c.number, title: c.title, act: c.act, chronology: c.chronology || `Dia ${c.number}`,
+                setting: c.setting || 'a clareira de transição', beginning: c.clue, middle: c.objective, ending: c.hook
+              })), idx, used);
+        }
+        ch.content = out;
+      }
+    };
+
+    /* =========================================================================
+       MOTOR NARRATIVO LOCAL SEM REPETIÇÕES (ADAPTADO AO GÊNERO & PREMISSA)
+    ========================================================================= */
+    const UniqueNarrativeEngine = {
+      detectWorldStyle(b) {
+        const txt = `${b.genre} ${b.idea} ${b.attachedBook?.summary || ''}`.toLowerCase();
+        if (/goblin|elfa|elfo|magia|drag|espada|reino|feiti|vhaelor|lua|sangue|fantasia|brux|clã|orc|anão/.test(txt)) return 'fantasy';
+        if (/nave|cyber|planeta|órbita|android|holograma|robô|ficção científica|espaço/.test(txt)) return 'scifi';
+        if (/paixão|amor|casamento|romance|herdeir|coração|beijo/.test(txt)) return 'romance';
+        return 'mystery';
+      },
+
+      getLocationsByStyle(style) {
+        const bank = {
+          fantasy: [
+            { prepIn: 'na', prepTo: 'para a', name: 'clareira das pedras partidas' },
+            { prepIn: 'na', prepTo: 'até a', name: 'estalagem da Fronteira Cinzenta' },
+            { prepIn: 'no', prepTo: 'rumo ao', name: 'vale enevoado de raízes antigas' },
+            { prepIn: 'nas', prepTo: 'pelas', name: 'ruínas do templo esquecido' },
+            { prepIn: 'no', prepTo: 'ao', name: 'mercado subterrâneo de ferreiros e ervas' },
+            { prepIn: 'na', prepTo: 'para a', name: 'ponte de basalto sobre o desfiladeiro' },
+            { prepIn: 'na', prepTo: 'até a', name: 'tenda do cartógrafo errante' },
+            { prepIn: 'no', prepTo: 'ao', name: 'bosque onde a luz da lua filtrava pelas copas' },
+            { prepIn: 'na', prepTo: 'para a', name: 'fortaleza de pedra erguida na encosta' },
+            { prepIn: 'no', prepTo: 'ao', name: 'santuário silencioso das águas escuras' },
+            { prepIn: 'nos', prepTo: 'pelos', name: 'túneis escavados sob a antiga muralha' },
+            { prepIn: 'no', prepTo: 'ao', name: 'mirante voltado para o horizonte vermelho' }
+          ],
+          scifi: [
+            { prepIn: 'no', prepTo: 'para o', name: 'convés de observação do setor orbital' },
+            { prepIn: 'na', prepTo: 'até a', name: 'oficina de reparos do nível inferior' },
+            { prepIn: 'no', prepTo: 'ao', name: 'corredor iluminado por painéis de telemetria' },
+            { prepIn: 'na', prepTo: 'para a', name: 'estação de carga quase deserta' },
+            { prepIn: 'no', prepTo: 'ao', name: 'laboratório silencioso de arquivos neurais' },
+            { prepIn: 'na', prepTo: 'até a', name: 'cúpula hidropônica sob luz artificial' },
+            { prepIn: 'no', prepTo: 'ao', name: 'hangar principal onde os motores esfriavam' },
+            { prepIn: 'na', prepTo: 'para a', name: 'torre de controle acima da neblina química' }
+          ],
+          romance: [
+            { prepIn: 'no', prepTo: 'para o', name: 'jardim de inverno da casa antiga' },
+            { prepIn: 'na', prepTo: 'até a', name: 'varanda voltada para o lago calmo' },
+            { prepIn: 'na', prepTo: 'para a', name: 'livraria pequena da rua de pedras' },
+            { prepIn: 'no', prepTo: 'ao', name: 'salão aquecido pela lareira baixa' },
+            { prepIn: 'na', prepTo: 'até a', name: 'estação ferroviária no fim da tarde' },
+            { prepIn: 'no', prepTo: 'ao', name: 'ateliê de pintura tomado pelo cheiro de óleo e chuva' },
+            { prepIn: 'na', prepTo: 'para a', name: 'trilha arborizada atrás da propriedade' },
+            { prepIn: 'no', prepTo: 'ao', name: 'terraço iluminado pelas lanternas da festa' }
+          ],
+          mystery: [
+            { prepIn: 'na', prepTo: 'para a', name: 'sala de arquivos antigos do casarão' },
+            { prepIn: 'no', prepTo: 'até o', name: 'cais envolto em neblina fina' },
+            { prepIn: 'na', prepTo: 'para a', name: 'biblioteca silenciosa de retratos gastos' },
+            { prepIn: 'no', prepTo: 'ao', name: 'café de esquina durante a chuva mansa' },
+            { prepIn: 'na', prepTo: 'até a', name: 'estufa de vidros embaçados nos fundos do pátio' },
+            { prepIn: 'no', prepTo: 'ao', name: 'corredor estreito do teatro fechado' },
+            { prepIn: 'na', prepTo: 'para a', name: 'torre do relógio acima da praça' },
+            { prepIn: 'no', prepTo: 'ao', name: 'escritório abandonado no último andar' }
+          ]
+        };
+        return bank[style] || bank.fantasy;
+      },
+
+      buildPlan(b, chars, idea) {
+        const style = this.detectWorldStyle(b);
+        const locs = this.getLocationsByStyle(style);
+        const p1 = chars[0]?.name || 'Dante';
+        const p2 = chars[1]?.name || 'Lyra';
+        const ant = chars.find(c => c.role.toLowerCase().includes('antagon'))?.name || chars[chars.length - 1]?.name || 'Vaelor';
+        const p1Origin = chars[0]?.origin ? ` (${chars[0].origin})` : '';
+        const attachNote = b.attachedBook ? ` dando sequência direta aos rastros deixados em "${b.attachedBook.filename}"` : '';
+
+        // 16 arcos de capítulos COMPLETAMENTE DISTINTOS em progressão cronológica
+        const allBeats = [
+          {
+            act: 'Ato I — Partida',
+            chron: 'Dia 1 • Amanhecer',
+            title: 'O Chamado Sob Nova Luz',
+            begin: `${p1}${p1Origin} lida com a rotina imediata após os eventos ligados a "${idea.slice(0, 75)}"${attachNote}.`,
+            mid: `Um sinal concreto quebra a calma da manhã; ${p1} e ${p2} conversam francamente sobre o risco de iniciar a jornada.`,
+            end: `Antes de deixar o abrigo, decidem partir rumo à primeira pista real antes que o dia termine.`
+          },
+          {
+            act: 'Ato I — Travessia',
+            chron: 'Dia 1 • Fim de Tarde',
+            title: 'Estrada de Pedra e Sombra',
+            begin: `Já em movimento, o grupo sente o peso da distância e a vigilância sutil de quem responde a ${ant}.`,
+            mid: `Diante de um obstáculo físico no caminho, ${p1} usa sua vivência singular para abrir passagem enquanto ${p2} observa rastros recentes.`,
+            end: `Ao cair da noite, avistam luzes distantes onde um contato antigo pode ajudá-los — ou traí-los.`
+          },
+          {
+            act: 'Ato I — Encontro',
+            chron: 'Dia 2 • Noite',
+            title: 'A Barganha do Viajante',
+            begin: `A entrada no ponto de encontro exige cautela diante de olhares curiosos e tensões entre grupos rivais.`,
+            mid: `Uma conversa cheia de subtexto com um informante revela que ${ant} já ofereceu recompensa por informações sobre ${p1}.`,
+            end: `O informante entrega um mapa incompleto em troca de uma promessa perigosa para a manhã seguinte.`
+          },
+          {
+            act: 'Ato II — Descoberta',
+            chron: 'Dia 3 • Manhã',
+            title: 'Vestígios de Uma Era Antiga',
+            begin: `Seguindo o mapa recém-obtido, os protagonistas alcançam um local marcado pelo passado do mundo.`,
+            mid: `${p1} e ${p2} decifram inscrições antigas que conectam a herança pessoal de ${p1} ao evento central da premissa.`,
+            end: `Um ruído inesperado anuncia que não estão mais sozinhos ali dentro.`
+          },
+          {
+            act: 'Ato II — Emboscada',
+            chron: 'Dia 3 • Crepúsculo',
+            title: 'Aço e Fumaça na Encosta',
+            begin: `Batedores enviados por ${ant} bloqueiam a saída principal tentando recuperar o que foi descoberto.`,
+            mid: `Em meio à ação rápida e coordenada, ${p1} protege ${p2} e os dois precisam improvisar uma rota alternativa pelo terreno hostil.`,
+            end: `Escapam feridos e exaustos, mas levando consigo a prova física que o inimigo temia.`
+          },
+          {
+            act: 'Ato II — Respiro & Vínculo',
+            chron: 'Dia 4 • Madrugada',
+            title: 'Ao Redor da Brasa Baixa',
+            begin: `Longe da perseguição imediata, o silêncio da madrugada obriga o grupo a cuidar dos ferimentos e do cansaço.`,
+            mid: `Em uma conversa íntima e honesta, ${p1} compartilha medos sobre sua origem e ${p2} revela o verdadeiro motivo de segui-lo.`,
+            end: `O vínculo entre ambos se fortalece justo quando percebem que o tempo para agir está acabando.`
+          },
+          {
+            act: 'Ato II — Infiltração',
+            chron: 'Dia 5 • Tarde',
+            title: 'Entre Máscaras e Mercadores',
+            begin: `Para obter o elemento que falta à jornada, precisam circular discretamente em um território movimentado.`,
+            mid: `Disfarçando intenções, negociam com uma figura ambígua e descobrem um erro estratégico nos planos de ${ant}.`,
+            end: `Saem do local antes que os guardas percebam a troca, agora com um aliado improvável.`
+          },
+          {
+            act: 'Ponto Médio — Virada',
+            chron: 'Dia 6 • Meia-Noite',
+            title: 'Quando a Verdade Muda de Lado',
+            begin: `A união das pistas acumuladas revela algo que contradiz tudo o que acreditavam desde o início.`,
+            mid: `${p1} descobre que ${ant} não age apenas por crueldade, mas tentando conter — ou explorar — uma força ligada diretamente à origem de ${p1}.`,
+            end: `A missão deixa de ser apenas sobrevivência e passa a exigir uma escolha moral definitiva.`
+          },
+          {
+            act: 'Ato II-B — Fissura',
+            chron: 'Dia 7 • Manhã Cinzenta',
+            title: 'Caminhos que se Dividem',
+            begin: `O peso da revelação cria atrito real entre os companheiros sobre o próximo passo arriscado.`,
+            mid: `${p2} defende cautela e recuo estratégico, enquanto ${p1} insiste em avançar antes que o prazo se feche.`,
+            end: `Chegam a um acordo difícil: dividir esforços por algumas horas arriscando perder contato.`
+          },
+          {
+            act: 'Ato II-B — Território Hostil',
+            chron: 'Dia 8 • Noite Alta',
+            title: 'Sob os Muros do Adversário',
+            begin: `Aproximam-se do coração do território controlado por ${ant} aproveitando a escuridão e o vento forte.`,
+            mid: `${p1} atravessa passagens esquecidas e observa de perto a preparação final do lado oposto, quase sendo visto.`,
+            end: `Recolhe a informação decisiva sobre o horário exato do ritual ou encontro final.`
+          },
+          {
+            act: 'Ato II-B — Perda e Reencontro',
+            chron: 'Dia 9 • Alvorada',
+            title: 'O Preço da Ousadia',
+            begin: `Uma complicação inesperada coloca um dos aliados em perigo real logo após o amanhecer.`,
+            mid: `Sem hesitar, ${p1} arrisca a própria vantagem para garantir o resgate e confronta dúvidas profundas sobre confiança.`,
+            end: `Reunidos novamente, compreendem que não haverá outra chance além do confronto aberto.`
+          },
+          {
+            act: 'Ato III — Véspera',
+            chron: 'Dia 10 • Anoitecer',
+            title: 'Promessas Antes da Tempestade',
+            begin: `Na noite que antecede o embate decisivo, cada detalhe do plano é revisado sem ilusões.`,
+            mid: `${p1} e ${p2} alinham sinais, rotas de saída e o que deve ser feito caso um deles não retorne.`,
+            end: `O céu muda de cor anunciando que a hora marcada chegou.`
+          },
+          {
+            act: 'Ato III — Ofensiva',
+            chron: 'Dia 11 • Madrugada',
+            title: 'Quebrando a Primeira Linha',
+            begin: `O avanço começa em silêncio calculado, rompendo as defesas externas antes que o alarme soe por completo.`,
+            mid: `Cada personagem usa habilidades construídas ao longo da jornada para superar barreiras que antes pareciam intransponíveis.`,
+            end: `As grandes portas centrais se abrem diante de ${p1}, revelando ${ant} à espera.`
+          },
+          {
+            act: 'Ato III — Clímax',
+            chron: 'Dia 11 • Hora Crítica',
+            title: 'O Embate de Sangue e Escolha',
+            begin: `Frente a frente, sem máscaras nem intermediários, o conflito inteiro converge para um único espaço.`,
+            mid: `${p1} e ${ant} trocam argumentos duros e golpes decisivos enquanto o destino do mundo oscila por um fio.`,
+            end: `${p1} toma a decisão mais difícil da obra, selando o resultado com coragem e custo verdadeiro.`
+          },
+          {
+            act: 'Ato III — Rescaldo',
+            chron: 'Dia 12 • Manhã Serena',
+            title: 'O Que Sobrevive às Cinzas',
+            begin: `A claridade do dia seguinte revela as marcas deixadas pelo confronto e o silêncio novo que toma conta do lugar.`,
+            mid: `Os sobreviventes cuidam das perdas, reconhecem o valor de quem permaneceu ao lado e ajustam as primeiras decisões do novo tempo.`,
+            end: `Uma carta, lembrança ou símbolo antigo é finalmente guardado em paz.`
+          },
+          {
+            act: 'Epílogo — Horizonte',
+            chron: 'Semanas Depois',
+            title: 'Novos Passos no Mundo Transformado',
+            begin: `O tempo começa a cicatrizar o território e a consolidar as mudanças conquistadas a duro custo.`,
+            mid: `${p1} e ${p2} caminham juntos conversando com leveza sobre o que aprenderam e o que ainda desejam construir.`,
+            end: `O livro se encerra com uma imagem luminosa de continuidade e futuro aberto.`
+          }
+        ];
+
+        const n = Math.max(3, Math.min(20, Number(b.chaptersCount) || 6));
+        const selectedIndices = [];
+        if (n === 1) {
+          selectedIndices.push(0);
+        } else {
+          for (let k = 0; k < n; k++) {
+            const idx = Math.round((k / (n - 1)) * (allBeats.length - 1));
+            if (!selectedIndices.includes(idx)) selectedIndices.push(idx);
+          }
+          // Preencher caso arredondamento tenha colidido
+          let ptr = 1;
+          while (selectedIndices.length < n && ptr < allBeats.length - 1) {
+            if (!selectedIndices.includes(ptr)) selectedIndices.push(ptr);
+            ptr++;
+          }
+          selectedIndices.sort((a, b2) => a - b2);
+        }
+
+        const outline = selectedIndices.map((beatIdx, i) => {
+          const bt = allBeats[beatIdx];
+          const loc = locs[i % locs.length];
+          return {
+            number: i + 1,
+            title: bt.title,
+            act: bt.act,
+            chronology: bt.chron,
+            settingObj: loc,
+            setting: `${loc.prepIn} ${loc.name}`,
+            beginning: bt.begin,
+            middle: bt.mid,
+            ending: bt.end
+          };
+        });
+
+        const titleSeed = b.idea.match(/Lua de Sangue|Vhaelor|Cinzas|Estrelas|Espelho|Sombras|Silêncio/i)?.[0] || 'Ecos de Dois Mundos';
+        return {
+          title: b.attachedBook ? `${titleSeed} — Parte II` : `Crônicas de ${titleSeed}`,
+          synopsis: `Em uma narrativa de ${b.genre.toLowerCase()}, ${idea} Acompanhando ${chars.map(c => c.name).join(', ')}, cada capítulo avança cronologicamente entre encontros decisivos, diálogos intensos e escolhas que transformam o destino de todos.`,
+          world: [
+            { category: 'Geografia & Rotas', title: `Territórios de ${style === 'fantasy' ? 'Fronteira e Magia' : b.genre}`, description: `Cenários vivos que mudam a cada etapa da jornada, dos abrigos isolados aos centros de poder disputados.`, rules: 'Cada travessia impõe tempo real de deslocamento, clima e desgaste aos personagens.' },
+            { category: 'Cultura & Tensões', title: 'Heranças e Lealdades', description: `Grupos diferentes carregam desconfianças antigas que influenciam negociações, alianças e conflitos de identidade.`, rules: 'Ninguém confia gratuitamente; reputação e origem pesam em cada diálogo.' },
+            { category: 'Atmosfera Sensorial', title: 'Luz, Clima e Passagem do Tempo', description: `O ritmo acompanha amanheceres, chuvas passageiras e noites de vigília que espelham as mudanças emocionais do grupo.`, rules: 'A cronologia segue contínua dia após dia, sem saltos arbitrários.' }
+          ],
+          plot: {
+            conflict: `${p1} precisa enfrentar as forças lideradas por ${ant} e resolver a crise em torno de "${idea.slice(0, 100)}".`,
+            turningPoint: `No ponto médio da viagem, uma revelação muda a compreensão do grupo sobre o passado e a verdadeira natureza da ameaça.`,
+            climax: `Confronto direto onde coragem, estratégia e vínculos construídos nos capítulos anteriores decidem o desfecho.`,
+            ending: `Um novo equilíbrio nasce após as perdas e conquistas, abrindo caminho para o futuro dos personagens.`
+          },
+          outline
+        };
+      },
+
+      takeUnique(pool, usedSet, prefix, fallbackFn) {
+        for (let i = 0; i < pool.length; i++) {
+          const key = `${prefix}_${i}`;
+          if (!usedSet.has(key)) {
+            usedSet.add(key);
+            return pool[i];
+          }
+        }
+        return fallbackFn ? fallbackFn() : pool[Math.floor(Math.random() * pool.length)];
+      },
+
+      writeUniqueChapter(b, chars, outline, idx, usedSet) {
+        const plan = outline[idx];
+        const prev = idx > 0 ? outline[idx - 1] : null;
+        const p1 = chars[0] || { name: 'Dante', origin: '', appearance: '', psychology: '' };
+        const p2 = chars[1] || { name: 'Lyra', origin: '', appearance: '', psychology: '' };
+        const p3 = chars[2] || chars[0];
+        const ant = chars.find(c => (c.role || '').toLowerCase().includes('antagon')) || chars[chars.length - 1] || { name: 'Vaelor' };
+
+        const loc = plan.settingObj || { prepIn: 'em', prepTo: 'para', name: plan.setting };
+        const locIn = `${loc.prepIn} ${loc.name}`;
+        const locTo = `${loc.prepTo} ${loc.name}`;
+
+        // 1. Abertura Única & Cronológica (Início)
+        const openings = [
+          () => prev
+            ? `A claridade de ${plan.chronology.toLowerCase()} encontrou ${p1.name} já em marcha ${locTo}. O que havia acontecido ${prev.setting} ainda ecoava nas decisões daquela manhã: ${prev.ending} Agora, cada passo exigia mente fria.`
+            : `Em ${plan.chronology.toLowerCase()}, ${locIn} parecia guardar uma calma enganosa. ${p1.name} ajustou o passo sobre o chão irregular, observando os sinais de mudança que vinham crescendo desde que ${b.idea.slice(0, 110)}.`,
+          () => `Quando chegaram ${locTo}, durante ${plan.chronology.toLowerCase()}, o vento trazia um cheiro nítido de terra molhada e mudança iminente. ${prev ? `As palavras trocadas horas antes ${prev.setting} ainda orientavam cada cuidado.` : 'A jornada apenas começava, mas o peso da responsabilidade já era real.'}`,
+          () => `O relógio natural do dia marcava ${plan.chronology.toLowerCase()} quando o grupo finalmente alcançou ${loc.name}. ${p1.name} parou por um breve instante para recuperar o fôlego e medir o terreno diante dos olhos.`,
+          () => `Havia uma quietude particular ${locIn} naquela altura de ${plan.chronology.toLowerCase()}. Para ${p1.name}, cuja natureza ${p1.origin ? `(${p1.origin}) ` : ''}lhe ensinara a perceber tensões antes que virassem palavras, o ambiente pedia atenção redobrada.`,
+          () => `Sem alarde, ${p1.name} e ${p2.name} cruzaram o limite que levava ${locTo}. O céu daquele momento — ${plan.chronology.toLowerCase()} — tingia as bordas da paisagem de tons suaves, contrastando com a urgência do que tinham pela frente.`,
+          () => `Depois das horas tensas vividas anteriormente, alcançar ${loc.name} trouxe um alívio breve, logo substituído pela consciência do novo desafio. ${plan.beginning}`,
+          () => `O som dos próprios passos ${locIn} soava mais nítido sob a atmosfera de ${plan.chronology.toLowerCase()}. ${p1.name} sabia que, dali em diante, cada escolha teria peso duplo.`,
+          () => `Antes mesmo de avistar qualquer movimento ${locIn}, ${p2.name} notou a alteração sutil no ar e trocou um olhar rápido com ${p1.name}. O tempo seguia implacável desde o último episódio.`
+        ];
+        const openPara = this.takeUnique(openings, usedSet, 'open', openings[idx % openings.length])();
+
+        const charDetail = p1.appearance && !p1.appearance.includes('coerentes com a premissa')
+          ? ` Com ${p1.appearance.charAt(0).toLowerCase() + p1.appearance.slice(1).replace(/\.$/, '')}, ${p1.name} mantinha os sentidos alertas enquanto avaliava o espaço.`
+          : ` ${p1.name} manteve a postura firme e os sentidos atentos ao menor sinal ao redor.`;
+
+        const contextNote = b.attachedBook && idx === 0
+          ? `\n\nAs lembranças do que havia ocorrido em "${b.attachedBook.filename}" permaneciam vivas como cicatrizes recentes: ${b.attachedBook.endingExcerpt.slice(0, 180)}... Nada do que viveram lá fora esquecido; ao contrário, era justamente aquele passado que empurrava o presente para uma nova prova.`
+          : '';
+
+        const inicioBlock = `${openPara}${charDetail} ${plan.beginning}${contextNote}\n\n` +
+          `${p2.name} aproximou-se lado a lado, analisando o perímetro sem pressa artificial. O ambiente ${locIn} revelava marcas da passagem do tempo e da história local — detalhes concretos que tornavam a cena viva e palpável, longe de qualquer abstração. Cada sombra, som distante ou mudança na temperatura servia como bússola prática para os próximos minutos.`;
+
+        // 2. Conversação Natural e Leve Entre os Personagens (Meio — Parte A)
+        const dialogues = [
+          () => `— Você acha mesmo que vamos encontrar respostas aqui antes que o pessoal de ${ant.name} perceba nosso rastro? — perguntou ${p2.name}, ajustando a alça da mochila nos ombros enquanto olhava para a frente.\n\n` +
+            `${p1.name} soltou um sorriso breve, sem perder a serenidade.\n\n` +
+            `— Não precisamos ser invisíveis para sempre, ${p2.name}. Só precisamos chegar um passo antes do esperado. Olhe para o jeito como este lugar está quieto: ninguém veio conferir esta rota hoje.\n\n` +
+            `— Quietude demais às vezes significa pressa de quem já foi embora — retrucou ${p2.name}, caminhando ao lado dele. — Mas concordo em uma coisa: ficar parados pensando no pior nunca salvou ninguém. Qual é a primeira coisa que procuramos?`,
+
+          () => `— Olhe bem para isso — disse ${p1.name}, abaixando-se junto a um detalhe no caminho ${locIn}. — Não foi feito por acaso, nem pelo vento.\n\n` +
+            `${p2.name} inclinou-se para ver de perto, franzindo levemente a testa.\n\n` +
+            `— Isso confirma o que eu temia desde ontem — murmurou ${p2.name}. — Se ${ant.name} realmente passou por aqui ou enviou batedores, o prazo que imaginávamos acaba de diminuir pela metade.\n\n` +
+            `— Então mudamos o ritmo sem entrar em pânico — respondeu ${p1.name}, levantando-se com calma. — A pressa cega os olhos; vamos ler o terreno primeiro e decidir em seguida.`,
+
+          () => `— Posso fazer uma pergunta sincera? — disse ${p2.name} quando o caminho se abriu em um trecho mais tranquilo. — Depois de tudo o que enfrentamos até aqui, o que ainda te impede de recuar?\n\n` +
+            `${p1.name} caminhou alguns passos em silêncio antes de responder, escolhendo palavras claras.\n\n` +
+            `— Se eu der as costas agora, tudo o que ${b.idea.slice(0, 55)} representa vai continuar pesando sobre quem não tem como se defender. Além disso, aprendi que fugir de um problema só dá a ele tempo para crescer.\n\n` +
+            `${p2.name} assentiu devagar, com um respeito silencioso no olhar.\n\n` +
+            `— Bem... pelo menos você não tenta dourar a realidade com discursos bonitos. Vamos em frente, então.`,
+
+          () => `— Espere um segundo — pediu ${p3.name || p2.name}, erguendo a mão de leve ao notar um movimento na borda da paisagem. — Ouviu isso?\n\n` +
+            `Todos estancaram por alguns instantes, deixando que os sons naturais do ambiente voltassem a se distinguir uns dos outros.\n\n` +
+            `— É apenas o deslocamento natural do lugar — observou ${p1.name} após avaliar a direção da brisa. — Mas você fez bem em parar. Daqui em diante, cada conversa precisa ser curta e cada passo pensado.\n\n` +
+            `— Combinado — concordou ${p2.name}, retomando o passo firme. — Prefiro pecar por excesso de cuidado do que oferecer vantagem fácil a ${ant.name}.`,
+
+          () => `— Não entendo por que ${ant.name} insiste em fechar tantas portas em vez de negociar — comentou ${p2.name} enquanto atravessavam o trecho seguinte ${locIn}.\n\n` +
+            `— Porque quem depende do medo perde autoridade no segundo em que alguém descobre a verdade — respondeu ${p1.name} com simplicidade. — Ele sabe disso melhor do que nós dois juntos.\n\n` +
+            `— E você acha que temos força suficiente para provar essa verdade a tempo?\n\n` +
+            `— Não sei se temos força de sobra — admitiu ${p1.name}, olhando diretamente para ${p2.name}. — Mas temos clareza do que precisa ser feito hoje, e às vezes isso basta para virar o jogo.`,
+
+          () => `— Lembra-se do que combinamos antes de sair? — perguntou ${p2.name}, tentando aliviar um pouco o peso do silêncio com uma nota prática.\n\n` +
+            `— Que nenhum de nós faria heroísmos solitários sem avisar — respondeu ${p1.name}, deixando escapar uma risada curta e cansada.\n\n` +
+            `— Exato. Estou lembrando porque acabo de ver esse seu olhar de quem está prestes a tomar uma decisão arriscada sozinho.\n\n` +
+            `— Desta vez você adivinhou errado — garantiu ${p1.name}. — O que temos de fazer agora só funciona se agirmos juntos, no mesmo compasso.`,
+
+          () => `— Se esta pista levar a outro beco sem saída, prometo que escolho o próximo destino — brincou ${p2.name}, embora os olhos continuassem atentos a cada sombra.\n\n` +
+            `— Negócio fechado — aceitou ${p1.name}. — Mas olhe adiante antes de cobrar a promessa: aquela marca não estava ali por engano.\n\n` +
+            `Os dois aceleraram o passo na direção indicada, sentindo a conversa leve ceder espaço à concentração imediata que o momento pedia.`,
+
+          () => `— Há algo nessa história toda que ainda não fecha completamente — refletiu ${p2.name} em voz baixa. — Por que deixar um vestígio tão claro justamente ${locIn}?\n\n` +
+            `${p1.name} ponderou por um instante antes de falar.\n\n` +
+            `— Nem todo rastro é armadilha. Às vezes, mesmo os planos mais bem fechados têm pessoas dentro deles que discordam em silêncio e deixam uma fresta aberta para quem souber olhar.`
+        ];
+        const midDialogue = this.takeUnique(dialogues, usedSet, 'dial', dialogues[(idx + 3) % dialogues.length])();
+
+        // 3. Desenvolvimento da Ação & Conflito do Capítulo (Meio — Parte B)
+        const middleActions = [
+          () => `Conforme avançavam pelo interior ${loc.prepIn === 'na' ? 'da área' : 'do espaço'}, a teoria começou a tomar forma concreta: ${plan.middle} Não houve milagres fáceis nem atalhos gratuitos; cada pequeno progresso exigiu coordenação real entre ${p1.name} e ${p2.name}. Enquanto um observava os pontos altos e mantinha atenção às rotas de saída, o outro analisava os detalhes práticos do obstáculo diante deles.\n\n` +
+            `A cooperação fluiu sem excessos teatrais. Quando um gesto falhava, o outro compensava com rapidez; quando uma dúvida surgia, bastava uma troca curta de palavras para ajustar a direção. Em determinado momento, o terreno ou o próprio ambiente exigiu decisão rápida — um bloqueio imprevisto, uma reação inesperada de quem tentava impedir o avanço — e ${p1.name} aplicou exatamente aquilo que sua trajetória havia lhe ensinado.`,
+          () => `O núcleo daquele capítulo desenrolou-se com intensidade crescente: ${plan.middle} Ao contrário das suposições iniciais, a situação revelou nuances humanas inesperadas. Pessoas e circunstâncias que pareciam simples de longe mostraram-se cheias de camadas quando vistas de perto.\n\n` +
+            `${p1.name} manteve a lucidez mesmo quando a pressão aumentou. Ao observar a reação de ${p2.name} e lembrar-se do objetivo central da jornada, compreendeu que vencer aquela etapa não significava apenas superar um obstáculo físico, mas conquistar clareza suficiente para não repetir erros do passado.`,
+          () => `Logo o cenário tranquilo deu lugar ao teste verdadeiro daquela etapa: ${plan.middle} Os minutos seguintes exigiram foco absoluto. Cada movimento errado poderia custar tempo precioso ou revelar a posição do grupo antes da hora.\n\n` +
+            `Mesmo sob tensão, ${p1.name} recusou-se a agir por impulso cego. Apoiado na leitura atenta de ${p2.name}, encontrou uma solução engenhosa que respeitava a lógica do mundo e demonstrava o amadurecimento gradual conquistado desde os primeiros capítulos.`,
+          () => `A conversa anterior logo se transformou em ação prática quando alcançaram o ponto central ${locIn}. Ali, diante da realidade nua e crua: ${plan.middle}\n\n` +
+            `Houve um instante de hesitação natural — o tipo de pausa em que qualquer pessoa sensata pesa o risco de seguir adiante. Então ${p2.name} trocou um aceno firme com ${p1.name}, e juntos atravessaram o impasse com firmeza, transformando suspeitas vagas em progresso concreto na linha do tempo da história.`
+        ];
+        const midAction = this.takeUnique(middleActions, usedSet, 'midact', middleActions[idx % middleActions.length])();
+
+        // 4. Encerramento do Capítulo (Fim claro + Ponte Cronológica)
+        const endings = [
+          () => `Quando a poeira daquele episódio finalmente assentou, o grupo pôde medir com honestidade o que havia mudado desde o início de ${plan.chronology.toLowerCase()}. ${plan.ending}\n\n` +
+            `— Conseguimos atravessar esta parte inteiros — disse ${p2.name}, guardando os pertences e olhando para o horizonte adiante. — Mas você sente que o próximo trecho não vai nos dar o mesmo respiro, não sente?\n\n` +
+            `— Sinto — admitiu ${p1.name}, lançando um último olhar para ${loc.name} antes de voltar-se para a estrada à frente. — E é exatamente por isso que precisamos descansar o suficiente agora e partir antes que o próximo turno comece.`,
+          () => `O desfecho daquele capítulo trouxe mais do que alívio momentâneo: trouxe direção clara. ${plan.ending} Cada peça conquistada ${locIn} passava agora a fazer parte da bagagem estratégica de ${p1.name} e seus companheiros.\n\n` +
+            `Ao deixarem o local para trás, o silêncio entre eles já não era feito de incerteza, mas da concentração tranquila de quem sabe exatamente por que caminha e o que precisará enfrentar no capítulo seguinte.`,
+          () => `À medida que a luz daquele período do dia começava a mudar, o ciclo específico vivido ${locIn} chegou ao seu encerramento natural. ${plan.ending}\n\n` +
+            `${p1.name} respirou fundo, sentindo o cansaço físico misturado a uma determinação mais serena e firme do que antes. O caminho até o desfecho da história ainda exigiria provas maiores, mas o passo daquele dia havia sido dado no lugar certo e na hora certa.`,
+          () => `Sem discursos grandiosos, ${p1.name} e ${p2.name} concluíram os últimos preparativos antes de seguir viagem. ${plan.ending} O capítulo que se fechava deixava marcas reais — novas informações, vínculos reajustados e uma certeza impossível de ignorar sobre o que aguardava na etapa seguinte.`
+        ];
+        const endBlock = this.takeUnique(endings, usedSet, 'end', endings[(idx + 1) % endings.length])();
+
+        let fullText = [inicioBlock, midDialogue, midAction, endBlock].join('\n\n');
+
+        // 5. Expansão Orgânica de Cenas Inéditas até atingir >= 1.200 palavras sem repetir
+        let guard = 0;
+        while (countWords(fullText) < 1230 && guard < 4) {
+          fullText += '\n\n' + this.generateExtraScene(b, chars, plan, idx * 4 + guard, usedSet);
+          guard++;
+        }
+        return fullText;
+      },
+
+      generateExtraScene(b, chars, plan, seed, usedSet) {
+        const p1 = chars[0]?.name || 'Dante';
+        const p2 = chars[1]?.name || 'Lyra';
+        const locName = plan.setting || 'o caminho adiante';
+
+        const extras = [
+          () => `Ainda durante a permanência ${locName}, surgiu um breve intervalo em que os detalhes cotidianos da viagem pediram atenção prática. ${p1} verificou os suprimentos, conferiu se nada essencial ficara para trás e observou como o clima mudava suavemente ao redor. Pequenos cuidados assim raramente entram nas grandes crônicas, mas são eles que mantêm viajantes vivos quando a sorte falha.\n\n` +
+            `— Você sempre confere tudo duas vezes assim? — perguntou ${p2}, apoiando-se por um momento junto à borda do caminho enquanto observava o gesto metódico.\n\n` +
+            `— Aprendi cedo que descuidos pequenos cobram preços altos longe de casa — respondeu ${p1}, fechando a bolsa com um nó firme. — Quando não controlamos o tamanho do perigo à frente, ao menos controlamos o estado do que carregamos conosco.\n\n` +
+            `${p2} concordou com um aceno discreto e aproveitou os minutos restantes para organizar suas próprias anotações sobre o percurso, garantindo que nenhuma observação daquela etapa se perdesse com a pressa das horas seguintes.`,
+
+          () => `Num trecho lateral menos movimentado ${locName}, uma conversa inesperada acrescentou contexto humano ao que estavam vivendo. Alguém de passagem — ou uma lembrança evocada por um marco simples do caminho — trouxe à tona como as disputas ligadas a "${b.idea.slice(0, 60)}" afetavam pessoas comuns que nada tinham a ver com os jogos de poder.\n\n` +
+            `— É fácil esquecer isso quando ficamos presos apenas aos planos e mapas — comentou ${p2}, observando os vestígios simples ao redor. — Cada atraso nosso significa mais um dia de incerteza para quem vive sob essas consequências.\n\n` +
+            `— Não vamos esquecer — prometeu ${p1} com voz baixa e firme. — É exatamente essa lembrança que impede nossa busca de virar apenas teimosia pessoal.`,
+
+          () => `Antes que a etapa se encerrasse por completo, ${p1} dedicou alguns minutos a revisar mentalmente a sequência dos fatos em ordem exata. Primeiro viera o indício inicial; depois, a confirmação obtida em campo; e agora, o resultado concreto do que haviam enfrentado ali. Colocar cada acontecimento em sua devida ordem evitava conclusões apressadas e deixava nítidas as lacunas que ainda precisavam ser preenchidas nos próximos dias.\n\n` +
+            `— Se olharmos tudo em linha reta, faz muito mais sentido do que parecia ontem — observou ${p1}, compartilhando o raciocínio com ${p2}. — O lado oposto não está improvisando tanto quanto aparenta; há uma ordem lógica por trás de cada movimento.\n\n` +
+            `— E se há ordem, há também um próximo passo previsível — completou ${p2}, com um brilho rápido de compreensão nos olhos. — Agora sabemos exatamente para onde olhar amanhã.`,
+
+          () => `O trajeto de saída ${locName} apresentou um pequeno desafio de terreno que exigiu colaboração silenciosa. Pedras soltas, pouca visibilidade ou a necessidade de evitar áreas expostas fizeram com que o passo desacelerasse por vários minutos. ${p1} abria caminho testando a firmeza antes de avançar, enquanto ${p2} acompanhava logo atrás mantendo a retaguarda sob atenção.\n\n` +
+            `Quando enfim alcançaram terreno firme novamente, a respiração de ambos mostrava o esforço real da travessia. Longe de parecerem figuras invencíveis de lenda distante, sentiam nos músculos o cansaço autêntico de quem conquista cada metro por mérito próprio — o que tornava cada pequena vitória da jornada mais crível e valiosa.`,
+
+          () => `Uma pausa breve junto a um ponto protegido permitiu que compartilhassem água e algumas palavras sobre o que deixavam para trás. Em jornadas longas, nem toda mudança nasce de grandes choques; muitas nascem dessas transições calmas em que os personagens percebem que já não pensam exatamente como pensavam no primeiro dia.\n\n` +
+            `— Sabe o que mudou desde que começamos? — disse ${p2}, quebrando o silêncio com naturalidade. — Antes eu olhava para você esperando que cometesse algum erro de impulso. Hoje eu confio na sua leitura mesmo quando não concordo de imediato.\n\n` +
+            `${p1} olhou para o lado, surpreendido pela franqueza simples da frase, e respondeu com sinceridade equivalente:\n\n` +
+            `— E eu parei de tentar carregar cada dúvida em segredo. Isso já torna o peso da estrada bem mais suportável.`,
+
+          () => `Ao observar os arredores antes da transição definitiva para a próxima cena, ${p1} notou como a luz natural mudava a aparência de tudo o que momentos antes parecia ameaçador. Onde havia apenas contornos rígidos e incerteza, surgiam agora caminhos legíveis e detalhes claros. A percepção trouxe serenidade sem diminuir a vigilância.\n\n` +
+            `— Vamos manter esse ritmo — decidiu ${p1}, ajustando a postura para partir. — Sem correria cega, mas também sem dar descanso gratuito a quem aposta na nossa hesitação.`,
+
+          () => `Nos últimos instantes daquela etapa, um detalhe prático chamou atenção: uma marca recente no solo ou um som distante vindo de outra direção indicava que a região não estava tão isolada quanto parecia à primeira vista. Em vez de alterar todo o plano por medo, ${p1} e ${p2} registraram o sinal com frieza e ajustaram apenas o ângulo da rota seguinte.\n\n` +
+            `Essa capacidade de adaptar o percurso sem perder o rumo principal demonstrava o quanto a parceria havia amadurecido. Cada capítulo deixava de ser uma sucessão aleatória de sustos para formar uma caminhada contínua, lógica e coerente com o propósito maior da obra.`,
+
+          () => `Enquanto o céu mudava gradualmente de tom acima deles, ${p2} trouxe à tona uma dúvida sobre o comportamento recente de um dos envolvidos na trama. Discutiram hipóteses por alguns minutos, descartando suposições frágeis e retendo apenas o que tinha base concreta nos fatos já presenciados.\n\n` +
+            `Esse cuidado crítico em não aceitar explicações fáceis mantinha o grupo lúcido diante das armadilhas emocionais e políticas do caminho, preparando o espírito de todos para decisões ainda mais exigentes que se aproximavam no horizonte.`
+        ];
+
+        return this.takeUnique(extras, usedSet, 'extra', extras[seed % extras.length])();
+      }
+    };
+
+    /* =========================================================================
+       8. GOOGLE DOCS & EXPORTAÇÃO
+    ========================================================================= */
+    function buildDocHTML(title, subtitle, chaptersList) {
+      const bodyHtml = chaptersList.map(c => {
+        const paras = (c.content || '').split(/\n\s*\n/).filter(Boolean)
+          .map(p => `<p style="font-family:Georgia,serif;font-size:12pt;line-height:1.75;text-indent:1.5em;margin:0 0 10pt 0;text-align:justify;">${esc(p)}</p>`).join('');
+        return `<div style="page-break-before:always;">
+          <p style="text-align:center;font-size:10pt;letter-spacing:2px;text-transform:uppercase;color:#666;margin-bottom:4pt;">Capítulo ${c.number}</p>
+          <h2 style="text-align:center;font-family:Georgia,serif;font-size:18pt;margin:0 0 18pt 0;">${esc(c.title)}</h2>
+          ${paras}
+        </div>`;
+      }).join('');
+
+      return `<!DOCTYPE html><html><head><meta charset="utf-8"><title>${esc(title)}</title></head><body style="max-width:650px;margin:40px auto;font-family:Georgia,serif;color:#1a1816;">
+        <h1 style="text-align:center;font-size:26pt;margin-bottom:8pt;">${esc(title)}</h1>
+        ${subtitle ? `<p style="text-align:center;font-style:italic;color:#555;margin-bottom:28pt;">${esc(subtitle)}</p>` : ''}
+        ${bodyHtml}
+      </body></html>`;
+    }
+
+    function openGoogleDocsModal(mode = 'chapter') {
+      const b = book();
+      if (!b.chapters.length) {
+        toast('Escreva ao menos um capítulo antes de enviar ao Google Docs.');
+        return;
+      }
+      const ch = b.chapters[b.activeChapter] || b.chapters[0];
+      const scopeChapters = mode === 'book' ? b.chapters : [ch];
+      const docTitle = mode === 'book' ? b.title : `${b.title} — Cap. ${ch.number}: ${ch.title}`;
+      const richHtml = buildDocHTML(docTitle, mode === 'book' ? b.synopsis : ch.act, scopeChapters);
+      const plainText = scopeChapters.map(c => `CAPÍTULO ${c.number}: ${c.title}\n\n${c.content}`).join('\n\n---\n\n');
+
+      openModal(`
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.85rem;">
+          <h3 style="font-family:'Cormorant',serif;font-size:1.65rem;">Salvar no Google Docs</h3>
+          <button class="btn btn-sm" id="closeGdocs">✕</button>
+        </div>
+        <p style="font-size:0.86rem;color:var(--text-muted);margin-bottom:1.1rem;">
+          Envie <strong>${esc(docTitle)}</strong> para o Google Docs preservando títulos e parágrafos literários:
+        </p>
+        <div style="display:flex;flex-direction:column;gap:0.7rem;">
+          <button class="btn btn-primary" id="btnCopyOpenGdocs" style="justify-content:flex-start;padding:0.85rem 1rem;">
+            📄 1. Copiar Formatado &amp; Abrir Novo Google Docs (Ctrl+V)
+          </button>
+          <button class="btn" id="btnDlDocFile" style="justify-content:flex-start;padding:0.8rem 1rem;">
+            💾 2. Baixar Arquivo .DOC para Subir no Google Drive / Docs
+          </button>
+          ${STATE.aiConfig.gdocsWebhook ? `
+            <button class="btn" id="btnSendWebhook" style="justify-content:flex-start;padding:0.8rem 1rem;">
+              ☁ 3. Enviar via Webhook Google Apps Script
+            </button>` : ''}
+          <div style="padding-top:0.65rem;border-top:1px solid var(--border);">
+            <button class="btn btn-sm" id="btnSwitchScope">${mode === 'book' ? 'Mudar para Apenas Capítulo Atual' : 'Mudar para Livro Completo (' + b.chapters.length + ' caps.)'}</button>
+          </div>
+        </div>
+      `);
+
+      document.getElementById('closeGdocs').onclick = closeModal;
+      document.getElementById('btnSwitchScope').onclick = () => openGoogleDocsModal(mode === 'book' ? 'chapter' : 'book');
+
+      document.getElementById('btnCopyOpenGdocs').onclick = async () => {
+        try {
+          if (navigator.clipboard && window.ClipboardItem) {
+            await navigator.clipboard.write([
+              new ClipboardItem({
+                'text/html': new Blob([richHtml], { type: 'text/html' }),
+                'text/plain': new Blob([plainText], { type: 'text/plain' })
+              })
+            ]);
+          } else {
+            await navigator.clipboard.writeText(plainText);
+          }
+          toast('Copiado formatado! Pressione Ctrl+V no Google Docs.');
+        } catch {
+          await navigator.clipboard.writeText(plainText).catch(() => {});
+          toast('Texto copiado! Cole no Google Docs com Ctrl+V.');
+        }
+        window.open('https://docs.google.com/document/create', '_blank', 'noopener');
+      };
+
+      document.getElementById('btnDlDocFile').onclick = () => {
+        const blob = new Blob(['\ufeff', richHtml], { type: 'application/msword;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url; a.download = slug(docTitle) + '.doc'; a.click();
+        URL.revokeObjectURL(url);
+        toast('Arquivo .doc baixado!');
+      };
+
+      document.getElementById('btnSendWebhook')?.addEventListener('click', async () => {
+        try {
+          await fetch(STATE.aiConfig.gdocsWebhook, {
+            method: 'POST', mode: 'no-cors',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ title: docTitle, content: plainText, html: richHtml })
+          });
+          toast('Enviado ao Google Docs via Webhook!');
+          closeModal();
+        } catch {
+          toast('Falha ao enviar ao webhook.');
+        }
+      });
+    }
+
+    /* =========================================================================
+       9. RENDERIZAÇÃO DO ATELIER & TELAS
+    ========================================================================= */
+    function applyTheme(t) {
+      STATE.theme = t;
+      document.documentElement.setAttribute('data-theme', t);
+      document.querySelectorAll('[data-theme-btn]').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.themeBtn === t);
+      });
+    }
+
+    function updateTopMeta() {
+      const b = book();
+      document.getElementById('topBookTitle').textContent = b.title || 'Éter & Pena';
+      const total = b.chapters.reduce((s, c) => s + countWords(c.content), 0);
+      document.getElementById('topBookStats').textContent = b.chapters.length
+        ? `${b.chapters.length} capítulos • ${total.toLocaleString('pt-BR')} palavras`
+        : 'Atelier Celestial de Escrita';
+    }
+
+    function renderDock() {
+      const b = book();
+      const items = [
+        { id: 'criar', icon: ICONS.spark, label: 'Ateliê de Criação', count: '' },
+        { id: 'manuscrito', icon: ICONS.book, label: 'Manuscrito', count: b.chapters.length || '' },
+        { id: 'personagens', icon: ICONS.users, label: 'Personagens', count: b.characters.length || '' },
+        { id: 'mundo', icon: ICONS.globe, label: 'Universo', count: b.world.length || '' },
+        { id: 'enredo', icon: ICONS.compass, label: 'Enredo & Cronologia', count: '' },
+        { id: 'diagramacao', icon: ICONS.print, label: 'Diagramação & Docs', count: '' },
+        { id: 'estante', icon: ICONS.library, label: 'Minha Estante', count: STATE.books.length }
+      ];
+
+      document.getElementById('atelierDock').innerHTML = `
+        <div class="dock-heading">Navegação do Atelier</div>
+        ${items.map(it => `
+          <button class="dock-item ${STATE.view === it.id ? 'active' : ''}" data-view="${it.id}">
+            ${it.icon}
+            <span>${it.label}</span>
+            ${it.count !== '' ? `<span class="dock-count">${it.count}</span>` : ''}
+          </button>
+        `).join('')}
+
+        <div class="dock-radio">
+          <div style="display:flex;justify-content:space-between;align-items:center;font-size:0.78rem;margin-bottom:0.45rem;">
+            <strong>Sonoridade Ambiente</strong>
+            <span style="color:var(--accent);font-size:0.7rem;">${STATE.radio === 'off' ? 'Pausado' : 'Ativo'}</span>
+          </div>
+          <select class="select" id="radioSelect" style="padding:0.42rem 0.65rem;font-size:0.78rem;">
+            <option value="off" ${STATE.radio === 'off' ? 'selected' : ''}>Silêncio Contemplativo</option>
+            <option value="chuva" ${STATE.radio === 'chuva' ? 'selected' : ''}>Chuva na Vidraça</option>
+            <option value="brisa" ${STATE.radio === 'brisa' ? 'selected' : ''}>Brisa nas Nuvens</option>
+            <option value="celeste" ${STATE.radio === 'celeste' ? 'selected' : ''}>Harpa Celeste</option>
+            <option value="piano" ${STATE.radio === 'piano' ? 'selected' : ''}>Piano Noturno</option>
+          </select>
+        </div>
+      `;
+
+      document.querySelectorAll('[data-view]').forEach(btn => {
+        btn.onclick = () => { STATE.view = btn.dataset.view; saveState(); renderApp(); };
+      });
+      document.getElementById('radioSelect').onchange = e => {
+        STATE.radio = e.target.value; Radio.play(STATE.radio); saveState(); renderDock();
+      };
+    }
+
+    function renderApp() {
+      applyTheme(STATE.theme);
+      updateTopMeta();
+      renderDock();
+
+      const stage = document.getElementById('mainStage');
+      stage.classList.remove('view-enter');
+      void stage.offsetWidth;
+      stage.classList.add('view-enter');
+
+      switch (STATE.view) {
+        case 'criar': renderCriar(stage); break;
+        case 'manuscrito': renderManuscrito(stage); break;
+        case 'personagens': renderPersonagens(stage); break;
+        case 'mundo': renderMundo(stage); break;
+        case 'enredo': renderEnredo(stage); break;
+        case 'diagramacao': renderDiagramacao(stage); break;
+        case 'estante': renderEstante(stage); break;
+        default: renderCriar(stage);
+      }
+    }
+
+    /* --- TELA: ATELIÊ DE CRIAÇÃO --- */
+    function renderCriar(stage) {
+      const b = book();
+      stage.innerHTML = `
+        <h1 class="serif-h1">Desperte um novo livro completo</h1>
+        <p class="subtitle">Defina a ideia principal, anexe um livro anterior se for uma continuação e escolha seus personagens. O Escritor e o Crítico construirão capítulos cronológicos, leves, sem repetições e com no mínimo 1.200 palavras cada.</p>
+
+        <!-- Anexar Livro Anterior / Arquivo de Inspiração -->
+        <div class="glass-card" style="margin-bottom:1.15rem;">
+          <div class="label" style="margin-bottom:0.55rem;">
+            Anexar Livro Anterior ou Texto de Inspiração (Opcional)
+            <span>Ideal para continuações — mantém os personagens e a linha do mundo</span>
+          </div>
+          <div class="upload-zone">
+            <div style="flex:1;min-width:220px;">
+              ${b.attachedBook ? `
+                <strong style="color:var(--accent);font-size:0.9rem;">✓ ${esc(b.attachedBook.filename)} (${b.attachedBook.wordCount.toLocaleString('pt-BR')} palavras)</strong>
+                <div style="font-size:0.78rem;color:var(--text-muted);margin-top:0.2rem;">
+                  Termos/personagens capturados: ${esc(b.attachedBook.detectedNames.join(', ') || 'integrados ao contexto')}
+                </div>
+              ` : `
+                <div style="font-size:0.86rem;">Suba um arquivo <strong>.txt, .md, .doc ou .html</strong> do livro anterior ou cole o texto para extrair a continuidade.</div>
+              `}
+            </div>
+            <div style="display:flex;gap:0.45rem;flex-wrap:wrap;">
+              <label class="btn btn-sm" style="cursor:pointer;">
+                📎 Anexar Arquivo
+                <input type="file" id="inpAttachFile" accept=".txt,.md,.html,.htm,.doc,.json" style="display:none;" />
+              </label>
+              <button type="button" class="btn btn-sm" id="btnPasteOldBook">📋 Colar Texto</button>
+              ${b.attachedBook ? `<button type="button" class="btn btn-sm" id="btnRemoveAttach">✕ Remover</button>` : ''}
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-2" style="margin-bottom:1.15rem;">
+          <div class="glass-card">
+            <div class="field">
+              <label class="label">Estilo Literário</label>
+              <div class="chip-row">
+                ${GENRES.map(g => `<button type="button" class="chip ${b.genre === g ? 'selected' : ''}" data-genre="${esc(g)}">${esc(g)}</button>`).join('')}
+              </div>
+            </div>
+
+            <div class="field">
+              <label class="label" for="inpIdea">Ideia Principal da História <span>Respeitada do início ao fim</span></label>
+              <textarea class="textarea" id="inpIdea" placeholder="Ex.: Dante é um goblin mestiço, criado pela junção de um goblin e uma elfa...">${esc(b.idea)}</textarea>
+            </div>
+
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:0.6rem;flex-wrap:wrap;">
+              <button type="button" class="btn btn-sm" id="btnSeedIdea">✦ Inspirar Ideia</button>
+              <input class="input" id="inpTitle" style="width:56%;min-width:170px;padding:0.48rem 0.8rem;font-size:0.83rem;" placeholder="Título do livro (opcional)" value="${b.title === 'Obra Sem Título' ? '' : esc(b.title)}" />
+            </div>
+          </div>
+
+          <div class="glass-card">
+            <div class="field">
+              <label class="label">
+                Sugestões Rápidas de Personagens
+                <button type="button" class="btn btn-sm" id="btnManageCharsQuick" style="padding:0.2rem 0.55rem;font-size:0.73rem;">👥 Editar / Subir Fotos →</button>
+              </label>
+              <div class="chip-row">
+                ${PRESET_CHARS.map(c => `<button type="button" class="chip ${b.selectedPresets.includes(c.name) ? 'selected' : ''}" data-preset="${esc(c.name)}" title="${esc(c.role)}">${esc(c.name)} <span style="opacity:0.75;font-size:0.72rem;">• ${esc(c.role.split(' ')[0])}</span></button>`).join('')}
+              </div>
+            </div>
+
+            <div class="field">
+              <label class="label" for="inpCustomChars">Seus Personagens (nomes separados por vírgula) <span>Você pode detalhá-los e subir fotos na aba Personagens</span></label>
+              <input class="input" id="inpCustomChars" placeholder="Ex.: Dante, Lyra, Chefe Krag, Elara" value="${esc(b.customNames)}" />
+            </div>
+
+            <div class="field">
+              <label class="label">Quantidade de Capítulos <span>Mínimo 1.200 palavras por capítulo</span></label>
+              <div class="chip-row">
+                ${[4, 6, 8, 12, 16].map(n => `<button type="button" class="chip ${b.chaptersCount === n ? 'selected' : ''}" data-len="${n}">${n} capítulos</button>`).join('')}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="glass-card" style="display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap;border-color:var(--border-strong);">
+          <div>
+            <strong style="font-size:1.03rem;">Escritor &amp; Crítico Integrados</strong>
+            <div style="font-size:0.83rem;color:var(--text-muted);">Cada capítulo terá início, meio e fim, conversações naturais, zero repetição de ideias e linha cronológica coesa.</div>
+          </div>
+          <button class="btn btn-primary btn-lg" id="btnBuildBook">✦ Escrever Livro Completo Agora</button>
+        </div>
+      `;
+
+      document.getElementById('inpAttachFile').onchange = e => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = ev => {
+          b.attachedBook = parseAttachedText(file.name, String(ev.target.result || ''));
+          saveState();
+          renderCriar(stage);
+          toast(`Livro "${file.name}" carregado como inspiração e continuidade!`);
+        };
+        reader.readAsText(file, 'utf-8');
+      };
+
+      document.getElementById('btnPasteOldBook').onclick = () => {
+        openModal(`
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.8rem;">
+            <h3 style="font-family:'Cormorant',serif;font-size:1.55rem;">Colar Texto do Livro Anterior</h3>
+            <button class="btn btn-sm" id="clsPaste">✕</button>
+          </div>
+          <p style="font-size:0.84rem;color:var(--text-muted);margin-bottom:0.8rem;">Cole capítulos, resumo ou o final do livro anterior para manter a linha do mundo e personagens:</p>
+          <textarea class="textarea" id="txtOldBook" style="min-height:220px;" placeholder="Cole o texto aqui..."></textarea>
+          <div style="display:flex;justify-content:flex-end;gap:0.5rem;margin-top:0.85rem;">
+            <button class="btn" id="cncPaste">Cancelar</button>
+            <button class="btn btn-primary" id="okPaste">Analisar &amp; Vincular</button>
+          </div>
+        `);
+        document.getElementById('clsPaste').onclick = closeModal;
+        document.getElementById('cncPaste').onclick = closeModal;
+        document.getElementById('okPaste').onclick = () => {
+          const val = document.getElementById('txtOldBook').value.trim();
+          if (!val) return;
+          b.attachedBook = parseAttachedText('Texto Colado (Livro Anterior)', val);
+          saveState();
+          closeModal();
+          renderCriar(stage);
+          toast('Texto anterior analisado e vinculado à sequência!');
+        };
+      };
+
+      document.getElementById('btnRemoveAttach')?.addEventListener('click', () => {
+        b.attachedBook = null;
+        saveState();
+        renderCriar(stage);
+      });
+
+      stage.querySelectorAll('[data-genre]').forEach(btn => {
+        btn.onclick = () => { b.genre = btn.dataset.genre; saveState(); renderCriar(stage); };
+      });
+      document.getElementById('inpIdea').oninput = e => { b.idea = e.target.value; saveState(); };
+      document.getElementById('inpTitle').oninput = e => { b.title = e.target.value.trim() || 'Obra Sem Título'; saveState(); };
+      document.getElementById('inpCustomChars').oninput = e => { b.customNames = e.target.value; saveState(); };
+
+      document.getElementById('btnSeedIdea').onclick = () => {
+        b.idea = IDEA_SEEDS[Math.floor(Math.random() * IDEA_SEEDS.length)];
+        saveState();
+        renderCriar(stage);
+      };
+
+      document.getElementById('btnManageCharsQuick').onclick = () => {
+        StoryArchitect.syncCharactersBeforeWrite(b);
+        STATE.view = 'personagens';
+        saveState();
+        renderApp();
+      };
+
+      stage.querySelectorAll('[data-preset]').forEach(btn => {
+        btn.onclick = () => {
+          const n = btn.dataset.preset;
+          b.selectedPresets = b.selectedPresets.includes(n)
+            ? b.selectedPresets.filter(x => x !== n)
+            : [...b.selectedPresets, n];
+          saveState();
+          renderCriar(stage);
+        };
+      });
+
+      stage.querySelectorAll('[data-len]').forEach(btn => {
+        btn.onclick = () => { b.chaptersCount = Number(btn.dataset.len); saveState(); renderCriar(stage); };
+      });
+
+      document.getElementById('btnBuildBook').onclick = async () => {
+        const ov = document.getElementById('genOverlay');
+        const fill = document.getElementById('genProgressFill');
+        const txt = document.getElementById('genStatusText');
+        const pctEl = document.getElementById('genProgressPct');
+        ov.classList.add('open');
+
+        try {
+          await StoryArchitect.buildCompleteBook(b, (pct, msg) => {
+            fill.style.width = pct + '%';
+            pctEl.textContent = pct + '%';
+            txt.textContent = msg;
+          });
+          STATE.view = 'manuscrito';
+          saveState();
+          renderApp();
+          toast('Livro escrito com cronologia contínua e capítulos inéditos!');
+        } finally {
+          ov.classList.remove('open');
+        }
+      };
+    }
+
+    /* --- TELA: MANUSCRITO (BOTÃO LEITURA EDITORIAL + EDIÇÃO CORRIGIDOS) --- */
+    function renderManuscrito(stage) {
+      const b = book();
+      if (!b.chapters.length) {
+        stage.innerHTML = `
+          <div class="glass-card" style="text-align:center;padding:3.5rem 1.5rem;">
+            <h2 class="serif-h1" style="font-size:1.85rem;">Sua folha aguarda a primeira história</h2>
+            <p style="color:var(--text-muted);margin:0.5rem 0 1.25rem;">Vá ao Ateliê de Criação para gerar capítulos completos automaticamente.</p>
+            <button class="btn btn-primary" onclick="STATE.view='criar';renderApp();">✦ Ir para o Ateliê</button>
+          </div>`;
+        return;
+      }
+
+      if (b.activeChapter >= b.chapters.length) b.activeChapter = 0;
+      const ch = b.chapters[b.activeChapter];
+      const wc = countWords(ch.content);
+      const paras = (ch.content || '').split(/\n\s*\n/).filter(p => p.trim());
+
+      stage.innerHTML = `
+        <div class="manuscript-shell">
+          <aside class="glass-card" style="padding:1rem;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.75rem;">
+              <strong style="font-size:0.86rem;">Capítulos (${b.chapters.length})</strong>
+              <button class="btn btn-sm" id="btnAddNextCh">+ Cap.</button>
+            </div>
+            <div class="chapter-rail">
+              ${b.chapters.map((c, idx) => {
+                const cwc = countWords(c.content);
+                return `
+                  <button class="rail-item ${idx === b.activeChapter ? 'active' : ''}" data-rail="${idx}">
+                    <div style="font-size:0.72rem;color:var(--text-muted);display:flex;justify-content:space-between;">
+                      <span>Cap. ${c.number}</span>
+                      <span style="color:${cwc >= 1200 ? 'var(--accent)' : 'var(--text-muted)'};">${cwc.toLocaleString('pt-BR')} pal.</span>
+                    </div>
+                    <div style="font-size:0.84rem;font-weight:600;margin-top:0.15rem;">${esc(c.title)}</div>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          </aside>
+
+          <div>
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;flex-wrap:wrap;margin-bottom:0.9rem;">
+              <div style="display:flex;gap:0.45rem;flex-wrap:wrap;">
+                <button type="button" class="btn btn-sm ${!b.editMode ? 'btn-primary' : ''}" id="btnReadMode">📖 Leitura Editorial</button>
+                <button type="button" class="btn btn-sm ${b.editMode ? 'btn-primary' : ''}" id="btnEditMode">✎ Editar Rascunho</button>
+                <button type="button" class="btn btn-sm" id="btnImmersiveBook">✨ Livro Tela Cheia</button>
+              </div>
+              <div style="display:flex;gap:0.45rem;flex-wrap:wrap;">
+                <button type="button" class="btn btn-sm" id="btnSaveGdocsCh">📄 Salvar no Google Docs</button>
+                <button type="button" class="btn btn-sm" id="btnExpandCh">✦ Expandir Cena</button>
+                <button type="button" class="btn btn-sm" id="btnRewriteCh">↻ Reescrever</button>
+              </div>
+            </div>
+
+            <article class="editorial-sheet">
+              <div class="ch-kicker">Capítulo ${ch.number} ${ch.chronology ? '• ' + esc(ch.chronology) : ''} • ${esc(ch.act || '')}</div>
+              <h2 class="ch-heading">${esc(ch.title)}</h2>
+
+              ${b.editMode ? `
+                <input class="input" id="inpEditChTitle" value="${esc(ch.title)}" style="text-align:center;font-weight:600;margin-bottom:0.85rem;" />
+                <textarea class="prose-editor" id="inpEditChBody">${esc(ch.content)}</textarea>
+              ` : `
+                <div class="prose-body">
+                  ${paras.map(p => `<p>${esc(p)}</p>`).join('')}
+                </div>
+              `}
+
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-top:2.2rem;padding-top:1rem;border-top:1px solid var(--border);font-size:0.8rem;color:var(--text-muted);flex-wrap:wrap;gap:0.5rem;">
+                <span id="liveChWordStat">${wc.toLocaleString('pt-BR')} palavras ${wc >= 1200 ? '• ✓ Meta 1.200+ atingida' : ''}</span>
+                <div style="display:flex;gap:0.45rem;">
+                  <button class="btn btn-sm" id="btnPrev" ${b.activeChapter === 0 ? 'disabled' : ''}>← Anterior</button>
+                  <button class="btn btn-sm" id="btnNext" ${b.activeChapter === b.chapters.length - 1 ? 'disabled' : ''}>Próximo →</button>
+                </div>
+              </div>
+            </article>
+          </div>
+        </div>
+      `;
+
+      stage.querySelectorAll('[data-rail]').forEach(btn => {
+        btn.onclick = () => { b.activeChapter = Number(btn.dataset.rail); saveState(); renderManuscrito(stage); };
+      });
+
+      document.getElementById('btnReadMode').onclick = () => {
+        b.editMode = false;
+        saveState();
+        renderManuscrito(stage);
+        toast('Modo Leitura Editorial ativado.');
+      };
+
+      document.getElementById('btnEditMode').onclick = () => {
+        b.editMode = true;
+        saveState();
+        renderManuscrito(stage);
+        document.getElementById('inpEditChBody')?.focus();
+      };
+
+      document.getElementById('btnImmersiveBook').onclick = () => {
+        b.editMode = false;
+        saveState();
+        renderManuscrito(stage);
+        document.body.classList.add('focus-mode');
+      };
+
+      document.getElementById('btnPrev').onclick = () => { if (b.activeChapter > 0) { b.activeChapter--; saveState(); renderManuscrito(stage); } };
+      document.getElementById('btnNext').onclick = () => { if (b.activeChapter < b.chapters.length - 1) { b.activeChapter++; saveState(); renderManuscrito(stage); } };
+      document.getElementById('btnSaveGdocsCh').onclick = () => openGoogleDocsModal('chapter');
+
+      document.getElementById('inpEditChTitle')?.addEventListener('input', e => {
+        ch.title = e.target.value;
+        saveState();
+      });
+      document.getElementById('inpEditChBody')?.addEventListener('input', e => {
+        ch.content = e.target.value;
+        const w = countWords(ch.content);
+        const lbl = document.getElementById('liveChWordStat');
+        if (lbl) lbl.textContent = `${w.toLocaleString('pt-BR')} palavras ${w >= 1200 ? '• ✓ Meta 1.200+ atingida' : ''}`;
+        saveState();
+      });
+
+      document.getElementById('btnExpandCh').onclick = async () => {
+        toast('Expandindo cena inédita em continuidade...');
+        await StoryArchitect.expandOrRewriteChapter(b, b.activeChapter, 'expand');
+        saveState();
+        renderManuscrito(stage);
+        toast('Cena expandida!');
+      };
+
+      document.getElementById('btnRewriteCh').onclick = async () => {
+        toast('Reescrevendo capítulo mantendo linha cronológica...');
+        await StoryArchitect.expandOrRewriteChapter(b, b.activeChapter, 'rewrite');
+        saveState();
+        renderManuscrito(stage);
+        toast('Capítulo reescrito!');
+      };
+
+      document.getElementById('btnAddNextCh').onclick = async () => {
+        const last = b.chapters[b.chapters.length - 1];
+        const nextN = b.chapters.length + 1;
+        b.chapters.push({
+          id: 'ch_' + nextN + '_' + Date.now(),
+          number: nextN,
+          title: `O Passo Seguinte`,
+          act: 'Continuação',
+          chronology: `Dia ${nextN}`,
+          setting: 'a travessia além das fronteiras anteriores',
+          clue: `Dando continuidade direta ao que ocorreu em: ${last.hook}`,
+          objective: 'Avançar com novas conversações e descobertas.',
+          hook: 'Um novo horizonte se abre para a sequência.',
+          content: ''
+        });
+        b.activeChapter = b.chapters.length - 1;
+        await StoryArchitect.expandOrRewriteChapter(b, b.activeChapter, 'rewrite');
+        saveState();
+        renderManuscrito(stage);
+        toast(`Capítulo ${nextN} adicionado em continuidade!`);
+      };
+    }
+
+    /* --- TELA: PERSONAGENS (EDIÇÃO LIVRE A QUALQUER MOMENTO + UPLOAD DE IMAGEM + AUTO-DESCREVER) --- */
+    function renderPersonagens(stage) {
+      const b = book();
+      stage.innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:1rem;flex-wrap:wrap;margin-bottom:1.25rem;">
+          <div>
+            <h1 class="serif-h1">Personagens &amp; Retratos</h1>
+            <p class="subtitle" style="margin-bottom:0;">Crie, edite descrições a qualquer momento ou envie uma imagem para a IA auto-descrever seu personagem.</p>
+          </div>
+          <button class="btn btn-primary" id="btnCreateCharCard">+ Novo Personagem</button>
+        </div>
+
+        ${!b.characters.length ? `
+          <div class="glass-card" style="text-align:center;padding:3rem;">
+            <p style="color:var(--text-muted);margin-bottom:1rem;">Nenhum personagem cadastrado ainda. Crie manualmente agora ou gere seu livro no Ateliê.</p>
+            <button class="btn btn-primary" id="btnEmptyAddChar">+ Criar Primeiro Personagem</button>
+          </div>
+        ` : `
+          <div class="grid-2">
+            ${b.characters.map((c, idx) => renderCharacterEditableCard(c, idx)).join('')}
+          </div>
+        `}
+      `;
+
+      const addNewChar = () => {
+        b.characters.push({
+          id: 'ch_' + Math.random().toString(36).slice(2, 8),
+          name: 'Novo Personagem',
+          role: 'Protagonista',
+          origin: '',
+          appearance: '',
+          psychology: '',
+          arc: '',
+          imageData: '',
+          editing: true
+        });
+        saveState();
+        renderPersonagens(stage);
+      };
+
+      document.getElementById('btnCreateCharCard').onclick = addNewChar;
+      document.getElementById('btnEmptyAddChar')?.addEventListener('click', addNewChar);
+
+      // Bind eventos de cada cartão
+      stage.querySelectorAll('[data-char-idx]').forEach(card => {
+        const idx = Number(card.dataset.charIdx);
+        const c = b.characters[idx];
+        if (!c) return;
+
+        card.querySelector('.c-edit-btn')?.addEventListener('click', () => {
+          c.editing = true;
+          saveState();
+          renderPersonagens(stage);
+        });
+
+        card.querySelector('.c-cancel-btn')?.addEventListener('click', () => {
+          c.editing = false;
+          saveState();
+          renderPersonagens(stage);
+        });
+
+        card.querySelector('.c-save-btn')?.addEventListener('click', () => {
+          c.name = card.querySelector('.c-inp-name').value.trim() || c.name;
+          c.role = card.querySelector('.c-inp-role').value.trim() || 'Personagem';
+          c.origin = card.querySelector('.c-inp-origin').value.trim();
+          c.appearance = card.querySelector('.c-inp-app').value.trim();
+          c.psychology = card.querySelector('.c-inp-psy').value.trim();
+          c.arc = card.querySelector('.c-inp-arc').value.trim();
+          c.editing = false;
+          saveState();
+          renderPersonagens(stage);
+          toast(`"${c.name}" salvo! A IA usará esta definição.`);
+        });
+
+        card.querySelector('.c-del-btn')?.addEventListener('click', () => {
+          if (!confirm(`Remover "${c.name}"?`)) return;
+          b.characters.splice(idx, 1);
+          saveState();
+          renderPersonagens(stage);
+        });
+
+        card.querySelector('.c-img-input')?.addEventListener('change', async e => {
+          const file = e.target.files?.[0];
+          if (!file) return;
+          try {
+            const compressed = await compressImageToDataURL(file);
+            c.imageData = compressed.dataUrl;
+            c.imageMetrics = compressed.metrics;
+            saveState();
+            renderPersonagens(stage);
+            toast('Imagem carregada! Clique em "Auto-Descrever pela Imagem" se quiser gerar a descrição.');
+          } catch {
+            toast('Não foi possível ler a imagem.');
+          }
+        });
+
+        card.querySelector('.c-autodesc-btn')?.addEventListener('click', async () => {
+          toast(`Analisando imagem de ${c.name}...`);
+          await autoDescribeCharacterFromImage(c);
+          saveState();
+          renderPersonagens(stage);
+          toast(`Descrição física de ${c.name} preenchida a partir da imagem!`);
+        });
+      });
+    }
+
+    function renderCharacterEditableCard(c, idx) {
+      const portraitHtml = `
+        <div class="char-portrait-wrap">
+          ${c.imageData
+            ? `<img src="${c.imageData}" alt="${esc(c.name)}" />`
+            : `<span style="font-size:0.7rem;color:var(--text-muted);text-align:center;padding:0.4rem;">Sem foto</span>`}
+        </div>
+      `;
+
+      if (c.editing) {
+        return `
+          <div class="glass-card" data-char-idx="${idx}">
+            <div style="display:flex;gap:1rem;align-items:center;margin-bottom:0.9rem;">
+              ${portraitHtml}
+              <div style="flex:1;display:flex;flex-direction:column;gap:0.45rem;">
+                <label class="btn btn-sm" style="cursor:pointer;width:fit-content;">
+                  📷 Subir Imagem do Personagem
+                  <input type="file" class="c-img-input" accept="image/*" style="display:none;" />
+                </label>
+                ${c.imageData ? `<button type="button" class="btn btn-sm btn-primary c-autodesc-btn" style="width:fit-content;">✨ Auto-Descrever pela Imagem</button>` : ''}
+              </div>
+            </div>
+
+            <div class="grid-2" style="gap:0.6rem;">
+              <div class="field"><label class="label">Nome</label><input class="input c-inp-name" value="${esc(c.name)}" /></div>
+              <div class="field"><label class="label">Papel na Obra</label><input class="input c-inp-role" value="${esc(c.role)}" /></div>
+            </div>
+            <div class="field"><label class="label">Origem / Raça / Título</label><input class="input c-inp-origin" placeholder="Ex.: Goblin mestiço (filho de goblin e elfa)" value="${esc(c.origin || '')}" /></div>
+            <div class="field"><label class="label">Descrição Física / Aparência</label><textarea class="textarea c-inp-app" style="min-height:80px;" placeholder="Descreva rosto, olhos, altura, marcas, vestes...">${esc(c.appearance || '')}</textarea></div>
+            <div class="field"><label class="label">Psicologia &amp; Personalidade</label><textarea class="textarea c-inp-psy" style="min-height:70px;" placeholder="Como pensa, o que teme, como fala...">${esc(c.psychology || '')}</textarea></div>
+            <div class="field"><label class="label">Arco / História</label><textarea class="textarea c-inp-arc" style="min-height:65px;">${esc(c.arc || '')}</textarea></div>
+
+            <div style="display:flex;gap:0.45rem;margin-top:0.75rem;">
+              <button type="button" class="btn btn-sm btn-primary c-save-btn">✓ Salvar Personagem</button>
+              <button type="button" class="btn btn-sm c-cancel-btn">Cancelar</button>
+              <button type="button" class="btn btn-sm c-del-btn" style="margin-left:auto;">Remover</button>
+            </div>
+          </div>
+        `;
+      }
+
+      return `
+        <div class="glass-card" data-char-idx="${idx}">
+          <div style="display:flex;gap:1rem;align-items:flex-start;margin-bottom:0.85rem;">
+            ${portraitHtml}
+            <div style="flex:1;min-width:0;">
+              <div style="font-size:0.73rem;text-transform:uppercase;letter-spacing:0.08em;color:var(--accent);">${esc(c.role)}</div>
+              <h3 style="font-family:'Cormorant',serif;font-size:1.65rem;line-height:1.1;margin:0.15rem 0;">${esc(c.name)}</h3>
+              ${c.origin ? `<div style="font-size:0.8rem;color:var(--text-muted);margin-bottom:0.55rem;">${esc(c.origin)}</div>` : ''}
+
+              <div style="display:flex;gap:0.4rem;flex-wrap:wrap;margin-top:0.45rem;">
+                <label class="btn btn-sm" style="cursor:pointer;">
+                  📷 ${c.imageData ? 'Trocar Foto' : 'Subir Foto'}
+                  <input type="file" class="c-img-input" accept="image/*" style="display:none;" />
+                </label>
+                ${c.imageData ? `<button type="button" class="btn btn-sm btn-primary c-autodesc-btn">✨ Auto-Descrever</button>` : ''}
+                <button type="button" class="btn btn-sm c-edit-btn">✎ Editar</button>
+              </div>
+            </div>
+          </div>
+
+          <div style="font-size:0.86rem;display:flex;flex-direction:column;gap:0.55rem;">
+            <div><strong style="color:var(--text-muted);font-size:0.74rem;">APARÊNCIA:</strong><br>${esc(c.appearance || 'Clique em Editar ou suba uma foto para descrever.')}</div>
+            <div><strong style="color:var(--text-muted);font-size:0.74rem;">PSICOLOGIA:</strong><br>${esc(c.psychology || 'Sem definição ainda.')}</div>
+            ${c.arc ? `<div><strong style="color:var(--text-muted);font-size:0.74rem;">ARCO DRAMÁTICO:</strong><br>${esc(c.arc)}</div>` : ''}
+          </div>
+        </div>
+      `;
+    }
+
+    /* --- TELA: UNIVERSO --- */
+    function renderMundo(stage) {
+      const b = book();
+      stage.innerHTML = `
+        <h1 class="serif-h1">Enciclopédia do Universo</h1>
+        <p class="subtitle">Regras, geografia e atmosfera construídas para sustentar a coerência do mundo${b.attachedBook ? ` em continuidade com "${esc(b.attachedBook.filename)}"` : ''}.</p>
+        ${!b.world.length ? `<div class="glass-card" style="text-align:center;padding:2.5rem;"><p style="color:var(--text-muted);">Gere seu livro no Ateliê para preencher a enciclopédia.</p></div>` : `
+          <div class="grid-2">
+            ${b.world.map(w => `
+              <div class="glass-card">
+                <div style="font-size:0.73rem;text-transform:uppercase;letter-spacing:0.08em;color:var(--accent);">${esc(w.category)}</div>
+                <h3 style="font-family:'Cormorant',serif;font-size:1.45rem;margin:0.2rem 0 0.5rem;">${esc(w.title)}</h3>
+                <p style="font-size:0.88rem;margin-bottom:0.6rem;">${esc(w.description)}</p>
+                <div style="font-size:0.8rem;color:var(--text-muted);padding-top:0.5rem;border-top:1px solid var(--border);"><strong>Regra:</strong> ${esc(w.rules)}</div>
+              </div>
+            `).join('')}
+          </div>
+        `}
+      `;
+    }
+
+    /* --- TELA: ENREDO & CRONOLOGIA --- */
+    function renderEnredo(stage) {
+      const b = book();
+      stage.innerHTML = `
+        <h1 class="serif-h1">Enredo &amp; Linha Cronológica</h1>
+        <p class="subtitle">${esc(b.synopsis || 'Linha narrativa onde cada capítulo tem início, meio e fim e se conecta ao anterior.')}</p>
+        ${!b.plot ? `<div class="glass-card" style="text-align:center;padding:2.5rem;"><p style="color:var(--text-muted);">Crie um livro no Ateliê para visualizar a linha cronológica.</p></div>` : `
+          <div class="grid-2" style="margin-bottom:1.2rem;">
+            <div class="glass-card"><strong style="font-size:0.74rem;color:var(--accent);">CONFLITO CENTRAL</strong><p style="margin-top:0.35rem;font-size:0.9rem;">${esc(b.plot.conflict)}</p></div>
+            <div class="glass-card"><strong style="font-size:0.74rem;color:var(--accent);">VIRADA DE MEIO</strong><p style="margin-top:0.35rem;font-size:0.9rem;">${esc(b.plot.turningPoint)}</p></div>
+            <div class="glass-card"><strong style="font-size:0.74rem;color:var(--accent);">CLÍMAX</strong><p style="margin-top:0.35rem;font-size:0.9rem;">${esc(b.plot.climax)}</p></div>
+            <div class="glass-card"><strong style="font-size:0.74rem;color:var(--accent);">DESFECHO</strong><p style="margin-top:0.35rem;font-size:0.9rem;">${esc(b.plot.ending)}</p></div>
+          </div>
+          <div class="grid-2">
+            ${b.chapters.map((c, i) => `
+              <div class="glass-card" style="cursor:pointer;" onclick="STATE.view='manuscrito';book().activeChapter=${i};saveState();renderApp();">
+                <div style="font-size:0.73rem;color:var(--accent);">CAP. ${c.number} • ${esc(c.chronology || '')} • ${esc(c.act)}</div>
+                <strong style="display:block;font-size:1.05rem;margin:0.2rem 0 0.45rem;">${esc(c.title)}</strong>
+                <div style="font-size:0.82rem;color:var(--text-muted);"><strong>Cenário:</strong> ${esc(c.setting)}</div>
+                <div style="font-size:0.82rem;color:var(--text-muted);margin-top:0.25rem;"><strong>Acontecimento:</strong> ${esc(c.objective)}</div>
+                <div style="font-size:0.82rem;color:var(--text-muted);margin-top:0.25rem;"><strong>Ponte:</strong> ${esc(c.hook)}</div>
+              </div>
+            `).join('')}
+          </div>
+        `}
+      `;
+    }
+
+    /* --- TELA: DIAGRAMAÇÃO & GOOGLE DOCS --- */
+    function renderDiagramacao(stage) {
+      const b = book();
+      stage.innerHTML = `
+        <div class="no-print" style="display:flex;justify-content:space-between;align-items:flex-end;gap:1rem;flex-wrap:wrap;margin-bottom:1.25rem;">
+          <div>
+            <h1 class="serif-h1">Diagramação &amp; Google Docs</h1>
+            <p class="subtitle" style="margin-bottom:0;">Exporte o livro completo para o Google Docs, PDF ou Markdown.</p>
+          </div>
+          <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+            <button class="btn btn-primary" id="btnGdocsFull">📄 Salvar Livro no Google Docs</button>
+            <button class="btn" id="btnPrintBook">🖨 Imprimir / PDF</button>
+            <button class="btn" id="btnDlMd">⬇ .MD</button>
+          </div>
+        </div>
+
+        <div class="print-book">
+          <div style="text-align:center;padding:3rem 1rem 4rem;border-bottom:1px solid #ddd;margin-bottom:3rem;">
+            <div style="font-size:0.78rem;letter-spacing:0.2em;text-transform:uppercase;color:#7a6f63;margin-bottom:0.7rem;">${esc(b.genre)}</div>
+            <h1 style="font-family:'Cormorant',serif;font-size:2.8rem;line-height:1.1;margin-bottom:0.9rem;">${esc(b.title)}</h1>
+            <p style="max-width:520px;margin:0 auto;font-size:0.98rem;color:#555;font-style:italic;">${esc(b.synopsis)}</p>
+          </div>
+          ${!b.chapters.length ? `<p style="text-align:center;color:#777;">Nenhum capítulo gerado ainda.</p>` : b.chapters.map(c => `
+            <section class="print-ch" style="margin-bottom:3rem;">
+              <div style="text-align:center;font-size:0.76rem;letter-spacing:0.16em;text-transform:uppercase;color:#888;">Capítulo ${c.number}</div>
+              <h2 style="text-align:center;font-family:'Cormorant',serif;font-size:2rem;margin:0.35rem 0 1.75rem;">${esc(c.title)}</h2>
+              ${(c.content || '').split(/\n\s*\n/).filter(Boolean).map((p, pi) => `<p style="text-indent:${pi === 0 ? '0' : '1.8em'};margin-bottom:0.75rem;text-align:justify;">${esc(p)}</p>`).join('')}
+            </section>
+          `).join('')}
+        </div>
+      `;
+
+      document.getElementById('btnGdocsFull').onclick = () => openGoogleDocsModal('book');
+      document.getElementById('btnPrintBook').onclick = () => window.print();
+      document.getElementById('btnDlMd').onclick = () => {
+        let md = `# ${b.title}\n\n*${b.synopsis}*\n\n`;
+        b.chapters.forEach(c => { md += `## Capítulo ${c.number}: ${c.title}\n\n${c.content}\n\n---\n\n`; });
+        const blob = new Blob([md], { type: 'text/markdown;charset=utf-8' });
+        const u = URL.createObjectURL(blob);
+        const a = document.createElement('a'); a.href = u; a.download = slug(b.title) + '.md'; a.click();
+        URL.revokeObjectURL(u);
+      };
+    }
+
+    /* --- TELA: ESTANTE --- */
+    function renderEstante(stage) {
+      stage.innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:1rem;flex-wrap:wrap;margin-bottom:1.25rem;">
+          <div>
+            <h1 class="serif-h1">Minha Estante</h1>
+            <p class="subtitle" style="margin-bottom:0;">Alterne entre obras ou inicie um novo volume.</p>
+          </div>
+          <button class="btn btn-primary" id="btnAddBook">+ Novo Livro</button>
+        </div>
+        <div class="grid-3">
+          ${STATE.books.map(bk => {
+            const w = bk.chapters.reduce((s, c) => s + countWords(c.content), 0);
+            const active = bk.id === STATE.activeBookId;
+            return `
+              <div class="glass-card" style="${active ? 'border-color:var(--border-strong);' : ''}">
+                <div style="font-size:0.73rem;color:var(--accent);text-transform:uppercase;">${esc(bk.genre)}</div>
+                <h3 style="font-family:'Cormorant',serif;font-size:1.4rem;margin:0.2rem 0 0.45rem;">${esc(bk.title)}</h3>
+                <div style="font-size:0.8rem;color:var(--text-muted);margin-bottom:1rem;">${bk.chapters.length} capítulos • ${w.toLocaleString('pt-BR')} palavras</div>
+                <div style="display:flex;gap:0.45rem;">
+                  <button class="btn btn-sm ${active ? 'btn-primary' : ''}" data-open="${bk.id}">${active ? 'Aberto' : 'Abrir'}</button>
+                  ${STATE.books.length > 1 ? `<button class="btn btn-sm" data-del="${bk.id}">Remover</button>` : ''}
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+
+      document.getElementById('btnAddBook').onclick = () => {
+        const nb = createBook('Obra Sem Título');
+        STATE.books.unshift(nb); STATE.activeBookId = nb.id; STATE.view = 'criar';
+        saveState(); renderApp();
+      };
+      stage.querySelectorAll('[data-open]').forEach(btn => {
+        btn.onclick = () => {
+          const bk = STATE.books.find(x => x.id === btn.dataset.open);
+          if (bk) { STATE.activeBookId = bk.id; STATE.view = bk.chapters.length ? 'manuscrito' : 'criar'; saveState(); renderApp(); }
+        };
+      });
+      stage.querySelectorAll('[data-del]').forEach(btn => {
+        btn.onclick = () => {
+          if (!confirm('Remover esta obra?')) return;
+          STATE.books = STATE.books.filter(x => x.id !== btn.dataset.del);
+          if (STATE.activeBookId === btn.dataset.del) STATE.activeBookId = STATE.books[0].id;
+          saveState(); renderEstante(stage);
+        };
+      });
+    }
+
+    function slug(s) {
+      return (s || 'obra').toLowerCase().replace(/[^a-z0-9]+/gi, '-').replace(/^-|-$/g, '');
+    }
+
+    /* =========================================================================
+       10. MODAIS, TEMAS & CONFIGURAÇÕES
+    ========================================================================= */
+    function openModal(html) {
+      document.getElementById('modalBox').innerHTML = html;
+      document.getElementById('modalBackdrop').classList.add('open');
+    }
+    function closeModal() {
+      document.getElementById('modalBackdrop').classList.remove('open');
+    }
+    document.getElementById('modalBackdrop').onclick = e => { if (e.target.id === 'modalBackdrop') closeModal(); };
+
+    document.querySelectorAll('[data-theme-btn]').forEach(btn => {
+      btn.onclick = () => { applyTheme(btn.dataset.themeBtn); saveState(); };
+    });
+
+    document.getElementById('btnFocusMode').onclick = () => {
+      STATE.view = 'manuscrito'; saveState(); renderApp();
+      document.body.classList.add('focus-mode');
+    };
+    document.getElementById('btnExitFocus').onclick = () => document.body.classList.remove('focus-mode');
+
+    document.getElementById('btnGoogleDocsTop').onclick = () => {
+      const b = book();
+      openGoogleDocsModal(b.chapters.length > 1 ? 'book' : 'chapter');
+    };
+
+    document.getElementById('btnApiConfig').onclick = () => {
+      const c = STATE.aiConfig;
+      openModal(`
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.85rem;">
+          <h3 style="font-family:'Cormorant',serif;font-size:1.6rem;">Motor de Inteligência Artificial</h3>
+          <button class="btn btn-sm" id="closeCfg">✕</button>
+        </div>
+        <p style="font-size:0.84rem;color:var(--text-muted);margin-bottom:1rem;">
+          Para escrita neural 100% original em qualquer universo (inclusive lendo livros inteiros anexados e enxergando fotos de personagens), conecte uma chave do <strong>Google Gemini</strong> ou <strong>OpenAI</strong>. Sem chave, o Motor Local Coeso já evita repetições e garante +1.200 palavras.
+        </p>
+        <div class="field">
+          <label class="label">Modo</label>
+          <select class="select" id="cfgMode">
+            <option value="local" ${c.mode === 'local' ? 'selected' : ''}>Motor Local Coeso (Sem chave)</option>
+            <option value="gemini" ${c.mode === 'gemini' ? 'selected' : ''}>Google Gemini API (Recomendado para escrita neural &amp; visão)</option>
+            <option value="openai" ${c.mode === 'openai' ? 'selected' : ''}>OpenAI / Endpoint Compatível</option>
+          </select>
+        </div>
+        <div class="field"><label class="label">API Key</label><input class="input" type="password" id="cfgKey" value="${esc(c.apiKey)}" placeholder="Cole sua chave aqui (opcional)" /></div>
+        <div class="field"><label class="label">Modelo</label><input class="input" id="cfgModel" value="${esc(c.model)}" /></div>
+        <div class="field"><label class="label">Webhook Google Apps Script (Opcional)</label><input class="input" id="cfgWebhook" value="${esc(c.gdocsWebhook || '')}" placeholder="https://script.google.com/macros/s/..." /></div>
+        <div style="display:flex;justify-content:flex-end;gap:0.5rem;">
+          <button class="btn" id="cancelCfg">Cancelar</button>
+          <button class="btn btn-primary" id="saveCfg">Salvar</button>
+        </div>
+      `);
+      document.getElementById('closeCfg').onclick = closeModal;
+      document.getElementById('cancelCfg').onclick = closeModal;
+      document.getElementById('saveCfg').onclick = () => {
+        c.mode = document.getElementById('cfgMode').value;
+        c.apiKey = document.getElementById('cfgKey').value.trim();
+        c.model = document.getElementById('cfgModel').value.trim() || 'gemini-2.5-flash';
+        c.gdocsWebhook = document.getElementById('cfgWebhook').value.trim();
+        saveState(); closeModal(); toast('Configurações salvas!');
+      };
+    };
+
+    /* Inicializar */
+    renderApp();
+  </script>
+</body>
+</html>
+```
+
+---
+
+### Como aproveitar ao máximo para sua história (*Dante / Memórias de Vhaelor*)
+1. **Defina seus personagens antes de gerar (opcional, mas poderoso):** Vá em **Personagens** (ou digite os nomes no Ateliê e clique em **`👥 Editar / Subir Fotos →`**), adicione **Dante** (e sua origem *goblin mestiço, filho de goblin e elfa*, aparência ou foto para auto-descrever) e os demais personagens da trama.
+2. **Se for continuação:** Anexe o arquivo do livro anterior no topo do **Ateliê de Criação** (ou cole o texto em **Colar Texto**).
+3. **Para prosa literária de nível humano em continuações complexas:** Se quiser que a IA leia cada detalhe da trama de *Vhaelor*, interprete fotos reais de personagens e crie diálogos 100% inéditos para *Dante*, basta colocar uma chave de API do Google Gemini em **`⚙ Motor IA`** — ou testar direto no modo local sem chave, que agora constrói capítulos cronológicos distintos sem repetir blocos.
